@@ -63,7 +63,7 @@ export const Route = createFileRoute("/_authenticated/clubs/$clubId")({
   component: ClubPage,
   errorComponent: ({ error }) => (
     <div role="alert" className="p-10 text-center text-sm text-muted-foreground">
-      {error.message}
+      {error instanceof Error ? error.message : "Something went wrong."}
     </div>
   ),
   notFoundComponent: ClubNotFound,

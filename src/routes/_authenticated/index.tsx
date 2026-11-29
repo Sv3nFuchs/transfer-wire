@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/")({
   component: Index,
   errorComponent: ({ error }) => (
     <div role="alert" className="p-10 text-center text-sm text-muted-foreground">
-      {error.message}
+      {error instanceof Error ? error.message : "Something went wrong."}
     </div>
   ),
   notFoundComponent: () => <div className="p-10 text-center">Not found.</div>,

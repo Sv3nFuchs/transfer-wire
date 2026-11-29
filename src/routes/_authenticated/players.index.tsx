@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/players/")({
   component: PlayersPage,
   errorComponent: ({ error }) => (
     <div role="alert" className="p-10 text-center text-sm text-muted-foreground">
-      {error.message}
+      {error instanceof Error ? error.message : "Something went wrong."}
     </div>
   ),
   notFoundComponent: () => <div className="p-10 text-center">No players found.</div>,
