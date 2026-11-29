@@ -1,3 +1,5 @@
+import { BOT_USER_AGENT } from "./bot-user-agent.server";
+
 const ALLOWED_HOSTS = new Set(["www.everysport.com", "everysport.com"]);
 
 const NOT_ALLOWED = "Only everysport.com league or team page URLs can be used.";
@@ -22,7 +24,7 @@ export async function fetchEverysportHtml(rawUrl: string): Promise<string> {
   assertAllowed(parsed);
 
   const res = await fetch(parsed.toString(), {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; TransferWire/1.0)" },
+    headers: { "User-Agent": BOT_USER_AGENT },
   });
   if (res.url) assertAllowed(new URL(res.url));
   if (!res.ok) throw new Error(`Everysport request failed: ${res.status} ${res.statusText}`);

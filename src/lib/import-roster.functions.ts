@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { BOT_USER_AGENT } from "./bot-user-agent.server";
 
 type RosterPlayerNode = {
   jerseyNumber: string | null;
@@ -55,7 +56,7 @@ export const syncTeamRoster = createServerFn({ method: "POST" })
     if (!team?.roster_url) throw new Error("This team has no roster URL set.");
 
     const res = await fetch(team.roster_url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; TransferWire/1.0)" },
+      headers: { "User-Agent": BOT_USER_AGENT },
     });
     if (!res.ok) throw new Error(`Roster request failed: ${res.status} ${res.statusText}`);
     const nodes = parseRosterPage(await res.text());

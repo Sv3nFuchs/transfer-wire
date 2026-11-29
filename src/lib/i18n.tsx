@@ -15,6 +15,9 @@ const dict = {
   "footer.text":
     "TransferWire — player and team database for football around the world. Built by a player, for players, coaches, scouts and parents.",
 
+  "footer.sources":
+    "Fixtures, results and league tables come from Everysport and other public sources. TransferWire is not affiliated with or endorsed by Everysport.",
+
   "home.kicker": "Semi-Pro · Amateur · Youth Football · Sunday League",
   "home.title": "Every player deserves a profile",
   "home.lead":

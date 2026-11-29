@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchEverysportHtml } from "./everysport-fetch.server";
 
 function stubFetch(response: Partial<Response> & { text?: () => Promise<string> }) {
-  const fn = vi.fn(async () => response as Response);
+  const fn = vi.fn(async (_url: string, _init?: RequestInit) => response as Response);
   vi.stubGlobal("fetch", fn);
   return fn;
 }
@@ -19,6 +19,14 @@ describe("fetchEverysportHtml", () => {
     const fn = stubFetch({ ok: true, text: async () => "" });
     await expect(fetchEverysportHtml(url)).rejects.toThrow(/everysport\.com/);
     expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("identifies itself as TransferWire instead of pretending to be a browser", async () => {
+    const fn = stubFetch({ ok: true, url: "https://www.everysport.com/team/1", text: async () => "<html>ok</html>" });
+    await fetchEverysportHtml("www.everysport.com/team/1");
+    const headers = fn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers["User-Agent"]).toMatch(/^TransferWire\//);
+    expect(headers["User-Agent"]).not.toMatch(/Mozilla/i);
   });
 
   it("rejects text that is not a URL", async () => {
