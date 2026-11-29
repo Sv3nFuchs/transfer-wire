@@ -298,44 +298,80 @@ export type Database = {
       }
       match_player_ratings: {
         Row: {
+          aerial_duels_won: number | null
+          assists: number | null
+          clearances: number | null
           created_at: string
           created_by: string | null
+          dribbles_completed: number | null
           goals_scored: number
           id: string
           injured_off: boolean
+          interceptions: number | null
+          key_passes: number | null
           match_id: string
           minute_off: number | null
+          minutes_played: number | null
+          passes_attempted: number | null
+          passes_completed: number | null
           player_id: string
           rating: number | null
           season: string
+          shots: number | null
+          shots_on_target: number | null
+          tackles_won: number | null
           team_id: string
           updated_at: string
         }
         Insert: {
+          aerial_duels_won?: number | null
+          assists?: number | null
+          clearances?: number | null
           created_at?: string
           created_by?: string | null
+          dribbles_completed?: number | null
           goals_scored?: number
           id?: string
           injured_off?: boolean
+          interceptions?: number | null
+          key_passes?: number | null
           match_id: string
           minute_off?: number | null
+          minutes_played?: number | null
+          passes_attempted?: number | null
+          passes_completed?: number | null
           player_id: string
           rating?: number | null
           season: string
+          shots?: number | null
+          shots_on_target?: number | null
+          tackles_won?: number | null
           team_id: string
           updated_at?: string
         }
         Update: {
+          aerial_duels_won?: number | null
+          assists?: number | null
+          clearances?: number | null
           created_at?: string
           created_by?: string | null
+          dribbles_completed?: number | null
           goals_scored?: number
           id?: string
           injured_off?: boolean
+          interceptions?: number | null
+          key_passes?: number | null
           match_id?: string
           minute_off?: number | null
+          minutes_played?: number | null
+          passes_attempted?: number | null
+          passes_completed?: number | null
           player_id?: string
           rating?: number | null
           season?: string
+          shots?: number | null
+          shots_on_target?: number | null
+          tackles_won?: number | null
           team_id?: string
           updated_at?: string
         }
@@ -788,7 +824,29 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      player_stat_totals: {
+        Row: {
+          aerial_duels_won: number | null
+          assists: number | null
+          clearances: number | null
+          dribbles_completed: number | null
+          goals: number | null
+          interceptions: number | null
+          key_passes: number | null
+          league: string | null
+          matches: number | null
+          minutes: number | null
+          passes_attempted: number | null
+          passes_completed: number | null
+          player_id: string | null
+          season: string | null
+          shots: number | null
+          shots_on_target: number | null
+          tackles_won: number | null
+          team_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_message: {

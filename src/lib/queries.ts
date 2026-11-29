@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getClub, getClubFilters, getOverview, getPlayer, listClubs, listPlayers } from "./grassroots.functions";
 import { getLeagueStats, getMatch, listLeagues, listMatches } from "./matches.functions";
+import { getPlayerPizza } from "./pizza.functions";
+
+export const playerPizzaQuery = (id: string) =>
+  queryOptions({ queryKey: ["player-pizza", id], queryFn: () => getPlayerPizza({ data: { id } }) });
 
 export const overviewQuery = () =>
   queryOptions({ queryKey: ["overview"], queryFn: () => getOverview() });

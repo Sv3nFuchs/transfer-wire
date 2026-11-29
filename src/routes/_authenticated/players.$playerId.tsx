@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateInLang, useLanguage } from "@/lib/i18n";
 import { ClubLogo } from "@/components/ClubLogo";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
+import { PlayerPizza } from "@/components/PlayerPizza";
 import { Pitch3D } from "@/components/Pitch3D";
 import { CountryFlag } from "@/components/CountryFlag";
 import { UsStateFlag } from "@/components/UsStateFlag";
@@ -967,6 +968,7 @@ function PlayerPage() {
           </TabsContent>
 
           <TabsContent value="stats" className="mt-6">
+            <PlayerPizza playerId={playerId} />
             <SeasonStats stats={player.season_stats} />
             <section className="reveal mt-10 border-t-2 border-border pt-8">
               <h2 className="text-2xl">{t("player.matchLog")}</h2>

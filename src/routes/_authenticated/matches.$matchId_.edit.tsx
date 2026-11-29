@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { ENTRY_FIELDS, blankEntry, entryToColumns, parseEntry, type EntryKey, type EntryStrings } from "@/lib/pizza";
 
 export const Route = createFileRoute("/_authenticated/matches/$matchId_/edit")({
   component: EditMatchPage,
@@ -34,8 +35,16 @@ const emptyMatchForm: MatchForm = {
 };
 
 type RosterRow = { id: string; full_name: string; shirt_number: number | null; position: string | null };
-type RatingForm = { rating: string; goals: string; injured: boolean; minute: string; markProfile: boolean };
-const blankRating: RatingForm = { rating: "", goals: "", injured: false, minute: "", markProfile: true };
+type RatingForm = {
+  rating: string;
+  goals: string;
+  injured: boolean;
+  minute: string;
+  markProfile: boolean;
+  stats: EntryStrings;
+};
+const blankRating: RatingForm = { rating: "", goals: "", injured: false, minute: "", markProfile: true, stats: blankEntry() };
+const blankStatColumns = entryToColumns(parseEntry(blankEntry()).values!);
 
 function EditMatchPage() {
   const { matchId } = Route.useParams();
@@ -106,7 +115,9 @@ function EditMatchPage() {
     void (async () => {
       const { data, error } = await supabase
         .from("match_player_ratings")
-        .select("player_id, rating, goals_scored, injured_off, minute_off, players(id, full_name, shirt_number, position)")
+        .select(
+          "player_id, rating, goals_scored, injured_off, minute_off, minutes_played, assists, shots, shots_on_target, passes_completed, passes_attempted, key_passes, dribbles_completed, tackles_won, interceptions, clearances, aerial_duels_won, players(id, full_name, shirt_number, position)",
+        )
         .eq("match_id", matchId);
       if (error) {
         toast.error("Could not load ratings: " + error.message);
@@ -137,6 +148,9 @@ function EditMatchPage() {
           injured: row?.injured_off ?? false,
           minute: row?.minute_off != null ? String(row.minute_off) : "",
           markProfile: true,
+          stats: Object.fromEntries(
+            ENTRY_FIELDS.map((f) => [f.key, row?.[f.key] != null ? String(row[f.key]) : ""]),
+          ) as EntryStrings,
         };
       }
       setRatings(next);
@@ -154,6 +168,13 @@ function EditMatchPage() {
       ...prev,
       [playerId]: { ...(prev[playerId] ?? blankRating), [field]: value },
     }));
+  }
+
+  function setStat(playerId: string, key: EntryKey, value: string) {
+    setRatings((prev) => {
+      const current = prev[playerId] ?? blankRating;
+      return { ...prev, [playerId]: { ...current, stats: { ...current.stats, [key]: value } } };
+    });
   }
 
   function handleAddPlayer() {
@@ -178,6 +199,18 @@ function EditMatchPage() {
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
     if (!match) return;
+
+    // Check every player's match stats before anything is saved.
+    const statColumns = new Map<string, ReturnType<typeof entryToColumns>>();
+    for (const [playerId, entry] of Object.entries(ratings)) {
+      const parsed = parseEntry(entry.stats);
+      if (parsed.error != null) {
+        const name = displayedPlayers.find((p) => p.id === playerId)?.full_name ?? "A player";
+        toast.error(`${name}: ${parsed.error}`);
+        return;
+      }
+      statColumns.set(playerId, entryToColumns(parsed.values));
+    }
     setSaving(true);
 
     const { error: matchError } = await supabase
@@ -200,17 +233,29 @@ function EditMatchPage() {
 
     const { data: userData } = await supabase.auth.getUser();
     const season = form.match_date.slice(0, 4);
-    const toUpsert: { match_id: string; player_id: string; team_id: string; season: string; rating: number | null; goals_scored: number; injured_off: boolean; minute_off: number | null; created_by: string | null }[] = [];
+    const toUpsert: ({
+      match_id: string;
+      player_id: string;
+      team_id: string;
+      season: string;
+      rating: number | null;
+      goals_scored: number;
+      injured_off: boolean;
+      minute_off: number | null;
+      created_by: string | null;
+    } & Record<EntryKey, number | null>)[] = [];
     const markInjured: string[] = [];
     const toDelete: string[] = [];
     for (const [playerId, entry] of Object.entries(ratings)) {
       const rating = entry.rating.trim() === "" ? null : Number(entry.rating);
       const goals = entry.goals.trim() === "" ? 0 : Number(entry.goals);
       const minute = entry.minute.trim() === "" ? null : Math.min(130, Math.max(0, Math.round(Number(entry.minute))));
-      // Coming off injured counts as featuring, even with no rating or goals.
-      const featured = rating != null || goals > 0 || entry.injured;
+      const stats = statColumns.get(playerId) ?? blankStatColumns;
+      // Coming off injured, or having minutes logged, counts as featuring even with no rating or goals.
+      const featured = rating != null || goals > 0 || entry.injured || stats.minutes_played != null;
       if (featured) {
         toUpsert.push({
+          ...stats,
           match_id: matchId,
           player_id: playerId,
           team_id: match.team_id,
@@ -367,6 +412,10 @@ function EditMatchPage() {
               Rate 1.0–10.0. Leave rating blank and goals at 0 for players who didn't feature. Includes this team's
               current roster — add anyone else (e.g. a player who has since moved teams) below.
             </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Match stats feed each player's per-90 profile. Fill in <strong>minutes played</strong> to include a match;
+              any stat you leave blank then counts as 0. Leave minutes blank to skip the match.
+            </p>
             {displayedPlayers.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">No players yet — add one below.</p>
             ) : (
@@ -436,6 +485,22 @@ function EditMatchPage() {
                         </>
                       ) : null}
                     </div>
+                    <details className="w-full text-sm" open={ratings[player.id]?.stats.minutes_played !== ""}>
+                      <summary className="cursor-pointer text-primary underline">Match stats for the per-90 profile (optional)</summary>
+                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                        {ENTRY_FIELDS.map((field) => (
+                          <label key={field.key} className="flex flex-col gap-1 text-xs text-muted-foreground">
+                            {field.label}
+                            <Input
+                              inputMode="numeric"
+                              aria-label={`${player.full_name}: ${field.label}`}
+                              value={ratings[player.id]?.stats[field.key] ?? ""}
+                              onChange={(e) => setStat(player.id, field.key, e.target.value)}
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </details>
                   </li>
                 ))}
               </ul>

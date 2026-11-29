@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 // The site is private: read functions must run as the signed-in user so the
 // database's row-level security can refuse everyone else.
 describe("read server functions require a logged-in user", () => {
-  for (const file of ["grassroots.functions.ts", "matches.functions.ts"]) {
+  for (const file of ["grassroots.functions.ts", "matches.functions.ts", "pizza.functions.ts"]) {
     const source = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
 
     it(`${file}: no function uses the anonymous client`, () => {

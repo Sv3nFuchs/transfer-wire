@@ -186,6 +186,17 @@ const dict = {
   "player.noSchools": "No high school or college teams recorded yet.",
   "player.viewSchoolSpells": "School spells →",
   "player.statsOverview": "Stats overview",
+  "player.pizzaTitle": "Per-90 profile",
+  "player.pizzaIntro":
+    "How this player compares with the rest of their league, per 90 minutes played. The longer the wedge, the higher the percentile. Hover or tap a wedge for the numbers.",
+  "player.pizzaLoading": "Loading profile…",
+  "player.pizzaNone": "No detailed match stats have been logged for this player yet.",
+  "player.pizzaFewMinutes":
+    "A per-90 profile needs at least {min} minutes of logged match stats. This player has {minutes} so far.",
+  "player.pizzaFewPeers":
+    "Not enough players in this league to rank against yet: {peers} with at least {min} minutes logged, and the profile needs {need}.",
+  "player.pizzaNote":
+    "Season {season} · {minutes} minutes · ranked against {peers} players in {scope} with at least {min} minutes. A percentile of 75 means this player is above 75% of them.",
   "player.viewFullStats": "View full statistics →",
   "player.birthplace": "Place of birth",
   "player.birthplaceCountry": "Country of birth",
