@@ -1,17 +1,21 @@
 import { defineTask } from "nitro/task";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { syncTeamFixtures } from "@/lib/everysport-sync.server";
+import { isEverysportFetchEnabled } from "@/lib/everysport-fetch.server";
 
 // Keeps fixtures and results current without an admin manually clicking
 // "Sync fixtures" — runs on the Cloudflare Cron Trigger set up in
 // vite.config.ts's scheduledTasks. Covers every team with an
 // everysport_url set, not just the ones synced by hand so far.
-export default defineTask({
+export default defineTask<unknown>({
   meta: {
     name: "fixtures:sync",
     description: "Re-sync every team's fixtures/results from Everysport",
   },
   async run() {
+    // Switched off until Everysport gives permission: no database reads, no requests.
+    if (!isEverysportFetchEnabled()) return { result: "skipped: Everysport fetching is switched off" };
+
     const { data: teams, error } = await supabaseAdmin
       .from("teams")
       .select("id, league, everysport_url")

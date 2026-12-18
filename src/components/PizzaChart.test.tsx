@@ -57,9 +57,15 @@ describe("PizzaChart", () => {
     expect(html).toContain("Pass accuracy: no data logged");
   });
 
-  it("starts with the wedges not yet grown when it is going to animate", () => {
+  it("starts with the coloured wedges at zero length when it is going to animate", () => {
     const animated = renderToStaticMarkup(<PizzaChart slices={slicesFor("d")} scope="Division 5" peers={4} />);
-    // Before the first animation frame every coloured wedge has zero length, so has no path.
-    expect(animated).not.toMatch(/<path d="M [^"]+ A /);
+    // (Each wedge also has an invisible full-size hover target; the coloured ones are what grow.)
+    expect(animated).not.toMatch(/<path d="M[^"]+" fill="oklch/);
+    expect(animated).toMatch(/<path d="" fill="oklch/);
+  });
+
+  it("draws the coloured wedges at full length once finished (or with animation off)", () => {
+    expect(html).toMatch(/<path d="M[^"]+" fill="oklch/);
+    expect(html).not.toMatch(/<path d="" fill="oklch/);
   });
 });

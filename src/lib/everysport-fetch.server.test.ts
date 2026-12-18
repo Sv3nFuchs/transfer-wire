@@ -7,7 +7,10 @@ function stubFetch(response: Partial<Response> & { text?: () => Promise<string> 
   return fn;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("fetchEverysportHtml", () => {
   it.each([
@@ -27,6 +30,19 @@ describe("fetchEverysportHtml", () => {
     const headers = fn.mock.calls[0]?.[1]?.headers as Record<string, string>;
     expect(headers["User-Agent"]).toMatch(/^TransferWire\//);
     expect(headers["User-Agent"]).not.toMatch(/Mozilla/i);
+  });
+
+  it.each([
+    ["not set at all", undefined],
+    ["empty", ""],
+    ["false", "false"],
+    ["anything but exactly true", "yes"],
+  ])("makes no request while the Everysport switch is %s", async (_name, value) => {
+    if (value === undefined) vi.stubEnv("EVERYSPORT_FETCH_ENABLED", undefined as unknown as string);
+    else vi.stubEnv("EVERYSPORT_FETCH_ENABLED", value);
+    const fn = stubFetch({ ok: true, url: "https://www.everysport.com/team/1", text: async () => "<html>ok</html>" });
+    await expect(fetchEverysportHtml("https://www.everysport.com/team/1")).rejects.toThrow(/switched off/);
+    expect(fn).not.toHaveBeenCalled();
   });
 
   it("rejects text that is not a URL", async () => {
