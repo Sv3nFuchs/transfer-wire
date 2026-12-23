@@ -44,7 +44,7 @@ export function SiteHeader() {
     : { to: "/auth", label: t("nav.login") };
 
   return (
-    <header className="vt-header sticky top-0 z-40 border-b border-border bg-pitch text-pitch-foreground">
+    <header className="vt-header sticky top-0 z-40 border-b border-[oklch(0.72_0.1_150)] bg-pitch text-pitch-foreground">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-6 sm:py-0">
         <Logo />
         <nav className="hidden gap-6 sm:flex">

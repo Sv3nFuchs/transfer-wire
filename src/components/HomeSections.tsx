@@ -39,7 +39,7 @@ export function CrestStrip({ crests }: { crests: Overview["crests"] }) {
   if (crests.length < 6) return null;
   const loop = [...crests, ...crests];
   return (
-    <div className="marquee overflow-hidden border-b border-border bg-card py-4" aria-hidden="true">
+    <div className="marquee overflow-hidden bg-pitch/10 py-4" aria-hidden="true">
       <div className="marquee-track gap-10 px-5">
         {loop.map((club, index) => (
           <Link
@@ -50,7 +50,7 @@ export function CrestStrip({ crests }: { crests: Overview["crests"] }) {
             title={club.name}
             className="shrink-0 opacity-70 grayscale transition duration-300 hover:scale-110 hover:opacity-100 hover:grayscale-0"
           >
-            <ClubLogo name={club.name} url={club.logo} className="size-10" />
+            <ClubLogo name={club.name} url={club.logo} className="size-10 !bg-transparent" />
           </Link>
         ))}
       </div>

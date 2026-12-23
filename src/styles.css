@@ -843,8 +843,7 @@ html[data-intro="play"] .logo-stem {
   z-index: -1;
   pointer-events: none;
   background:
-    repeating-linear-gradient(90deg, color-mix(in oklch, var(--primary) 15%, transparent) 0 90px, transparent 90px 180px),
-    repeating-linear-gradient(0deg, color-mix(in oklch, var(--primary) 22%, transparent) 0 2px, transparent 2px 76px);
+    repeating-linear-gradient(90deg, color-mix(in oklch, var(--primary) 15%, transparent) 0 90px, transparent 90px 180px);
   transform-origin: 50% 100%;
   transform: perspective(520px) rotateX(66deg);
   -webkit-mask-image: linear-gradient(to top, #000 8%, transparent 80%);
