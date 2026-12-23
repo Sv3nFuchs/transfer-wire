@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1f3b2c"/>
-  <path d="M32 8 52 14.5V32C52 43 44 51 32 55 20 51 12 43 12 32V14.5Z" fill="none" stroke="#e3ac4e" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="21" y="21" width="22" height="7" rx="1.5" fill="#e3ac4e"/>
-  <rect x="28.5" y="28" width="7" height="18" rx="1.5" fill="#e3ac4e"/>
+  <defs>
+    <clipPath id="s"><path d="M32 5 55 12.5V32C55 45.5 45 55 32 59 19 55 9 45.5 9 32V12.5Z"/></clipPath>
+  </defs>
+  <path d="M32 5 55 12.5V32C55 45.5 45 55 32 59 19 55 9 45.5 9 32V12.5Z" fill="#2a4a37"/>
+  <g clip-path="url(#s)" fill="#ffffff" opacity="0.12">
+    <rect x="-27" y="0" width="9" height="64"/><rect x="-9" y="0" width="9" height="64"/><rect x="9" y="0" width="9" height="64"/><rect x="27" y="0" width="9" height="64"/><rect x="45" y="0" width="9" height="64"/>
+  </g>
+  <path d="M32 5 55 12.5V32C55 45.5 45 55 32 59 19 55 9 45.5 9 32V12.5Z" fill="none" stroke="#e3ac4e" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="20" y="20" width="24" height="7" rx="1.5" fill="#e3ac4e"/>
+  <rect x="28.5" y="27" width="7" height="20" rx="1.5" fill="#e3ac4e"/>
 </svg>
