@@ -101,20 +101,21 @@ describe("syncTeamFixtures", () => {
     expect(matchUpserts(admin.ops)[0]?.payload).toMatchObject({ created_by: "user-1" });
   });
 
-  it("replaces the league table: inserts the fresh rows, then deletes only the rows they replace", async () => {
+  it("replaces the league table: upserts the fresh rows, then deletes only teams that left it", async () => {
     serve(everysportPageHtml({ games: [], table: [{ team: ME, pts: 9 }, { team: OPPONENT, pts: 4 }] }));
     const { supabase, ops } = fakeSupabase();
     const { tableRows } = await syncTeamFixtures(supabase, TEAM);
 
     const table = ops.filter((o) => o.table === "league_standings");
-    expect(table.map((o) => o.op)).toEqual(["insert", "delete"]);
+    expect(table.map((o) => o.op)).toEqual(["upsert", "delete"]);
     expect(tableRows).toBe(2);
-    const inserted = table[0]?.payload as { id: string; position: number; points: number }[];
-    expect(inserted.map((r) => [r.position, r.points])).toEqual([[1, 9], [2, 4]]);
-    // The delete keeps the new rows and removes everything else in that league.
+    const upserted = table[0]?.payload as { everysport_team_id: string; position: number; points: number }[];
+    expect(upserted.map((r) => [r.position, r.points])).toEqual([[1, 9], [2, 4]]);
+    expect(table[0]?.options).toEqual({ onConflict: "league,everysport_team_id" });
+    // The delete keeps the teams in the fresh table and removes the rest of that league.
     expect(table[1]?.filter).toEqual({
       league: "Test League",
-      "not id": `(${inserted.map((r) => r.id).join(",")})`,
+      "not everysport_team_id": `(${upserted.map((r) => `"${r.everysport_team_id}"`).join(",")})`,
     });
   });
 
