@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { listPlayers, listClubs } from "@/lib/grassroots.functions";
 import { ClubLogo } from "@/components/ClubLogo";
 import { useLanguage } from "@/lib/i18n";
+import { Loading } from "@/components/Loading";
 
 function useDebounced<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -73,7 +74,7 @@ export function GlobalSearch() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={t("nav.search")}
-        className="flex items-center gap-2 rounded border border-pitch-foreground/25 bg-pitch-foreground/5 px-2.5 py-1.5 opacity-90 transition-opacity hover:bg-pitch-foreground/10 hover:opacity-100"
+        className="btn-3d flex items-center gap-2 rounded border border-pitch-foreground/25 bg-pitch-foreground/10 px-2.5 py-1.5 text-pitch-foreground hover:bg-pitch-foreground/15"
       >
         <Search className="size-4" aria-hidden="true" />
       </button>
@@ -100,7 +101,7 @@ export function GlobalSearch() {
           {hasQuery ? (
             <div className="max-h-80 overflow-y-auto">
               {isLoading && !hasResults ? (
-                <p className="px-4 py-4 text-sm text-muted-foreground">{t("nav.searching")}</p>
+                <Loading label={t("nav.searching")} className="px-4 py-4" />
               ) : !hasResults ? (
                 <p className="px-4 py-4 text-sm text-muted-foreground">{t("nav.noSearchResults")}</p>
               ) : (

@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { PizzaChart } from "@/components/PizzaChart";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/i18n";
 import { MIN_MINUTES } from "@/lib/pizza";
 import { playerPizzaQuery } from "@/lib/queries";
+import { Loading } from "@/components/Loading";
 
 /** The "Per-90 profile" section of a player's Statistics tab. */
 export function PlayerPizza({ playerId }: { playerId: string }) {
@@ -16,8 +16,8 @@ export function PlayerPizza({ playerId }: { playerId: string }) {
   let body;
   if (isLoading) {
     body = (
-      <div className="mx-auto mt-4 w-full max-w-[560px]" aria-busy="true" aria-label={t("player.pizzaLoading")}>
-        <Skeleton className="aspect-square w-full rounded-full" />
+      <div className="mx-auto mt-4 w-full max-w-[560px]">
+        <Loading label={t("player.pizzaLoading")} className="py-10" />
       </div>
     );
   } else if (error || !data) {

@@ -775,12 +775,9 @@ html[data-intro="play"] .logo-stem {
 
 /* Football in the home hero, resting on the receding pitch (clear of the crest strip below). */
 .football3d {
-  position: absolute;
-  right: 8%;
-  bottom: 30px;
-  z-index: 5;
-  width: 132px;
-  height: 132px;
+  position: relative;
+  width: 100%;
+  height: 100%;
   transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0);
   transition: transform 0.3s ease-out;
 }
@@ -957,5 +954,85 @@ a:hover > .cta-arrow {
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+/* Empty pitch: a pitch lying in perspective, with a 3D ball rolling onto the centre spot. */
+.empty-pitch__stage {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 5 / 3;
+  perspective: 700px;
+}
+.empty-pitch__field {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  transform: rotateX(36deg);
+  transform-origin: 50% 60%;
+  background: repeating-linear-gradient(90deg, oklch(1 0 0 / 0.06) 0 40px, transparent 40px 80px);
+}
+.empty-pitch__field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, oklch(1 0 0 / 0.2), transparent 70%);
+}
+.empty-pitch__ball {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16%;
+  aspect-ratio: 1;
+  translate: -50% -55%;
+  animation: ball-roll-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ball-roll-in {
+  from {
+    left: -10%;
+  }
+  to {
+    left: 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty-pitch__ball {
+    animation: none;
+  }
+}
+
+/* Raised buttons: a lit top edge, a gradient face, a solid base that lifts on hover and sinks when pressed. */
+.btn-3d {
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 0.22) 0%, oklch(1 0 0 / 0) 55%, oklch(0 0 0 / 0.1) 100%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.35),
+    0 4px 0 0 oklch(0 0 0 / 0.35),
+    0 8px 14px -6px oklch(0 0 0 / 0.45);
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    background-color 0.2s,
+    color 0.2s;
+}
+.btn-3d:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.4),
+    0 6px 0 0 oklch(0 0 0 / 0.35),
+    0 14px 22px -8px oklch(0 0 0 / 0.5);
+}
+.btn-3d:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px oklch(0 0 0 / 0.3),
+    0 1px 0 0 oklch(0 0 0 / 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-3d,
+  .btn-3d:hover,
+  .btn-3d:active {
+    transform: none;
   }
 }

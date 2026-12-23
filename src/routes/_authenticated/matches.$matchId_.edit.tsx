@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ENTRY_FIELDS, blankEntry, entryToColumns, parseEntry, type EntryKey, type EntryStrings } from "@/lib/pizza";
+import { Loading } from "@/components/Loading";
 
 export const Route = createFileRoute("/_authenticated/matches/$matchId_/edit")({
   component: EditMatchPage,
@@ -328,7 +329,7 @@ function EditMatchPage() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <p className="p-10 text-center text-sm text-muted-foreground">Loading…</p>
+        <Loading label="Loading…" className="p-10" />
       </div>
     );
   }

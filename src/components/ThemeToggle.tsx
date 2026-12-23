@@ -28,7 +28,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={t("nav.theme")}
       title={t("nav.theme")}
-      className="grid size-9 place-items-center rounded-md border border-pitch-foreground/30 text-pitch-foreground transition-colors hover:bg-pitch-foreground/10"
+      className="btn-3d grid size-9 place-items-center rounded-md border border-pitch-foreground/30 bg-pitch-foreground/10 text-pitch-foreground hover:bg-pitch-foreground/15"
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>

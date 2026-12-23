@@ -47,7 +47,7 @@ export function AlertsBell() {
           type="button"
           aria-label={t("alerts.title")}
           title={t("alerts.title")}
-          className="relative grid size-9 place-items-center rounded-md border border-pitch-foreground/30 text-pitch-foreground transition-colors hover:bg-pitch-foreground/10"
+          className="btn-3d relative grid size-9 place-items-center rounded-md border border-pitch-foreground/30 bg-pitch-foreground/10 text-pitch-foreground hover:bg-pitch-foreground/15"
         >
           <Bell className="size-4" />
           {unread > 0 ? (

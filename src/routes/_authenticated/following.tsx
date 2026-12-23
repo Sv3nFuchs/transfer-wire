@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAlerts, useMarkAlertsRead } from "@/lib/alerts";
 import { useLanguage } from "@/lib/i18n";
+import { EmptyPitch } from "@/components/EmptyPitch";
 
 export const Route = createFileRoute("/_authenticated/following")({
   head: () => ({ meta: [{ title: "Following — TransferWire" }, { name: "robots", content: "noindex" }] }),
@@ -51,9 +52,9 @@ function FollowingPage() {
               ) : null}
             </div>
             {isLoading ? null : events.length === 0 ? (
-              <p className="mt-4 max-w-md text-sm text-muted-foreground">
-                {nothingFollowed ? t("alerts.empty") : t("alerts.quiet")}
-              </p>
+              <div className="mt-4 max-w-2xl">
+                <EmptyPitch message={nothingFollowed ? t("alerts.empty") : t("alerts.quiet")} />
+              </div>
             ) : (
               <div className="mt-4 grid gap-2">
                 {events.map((event) => (

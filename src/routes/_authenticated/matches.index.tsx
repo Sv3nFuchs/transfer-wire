@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ClubLogo } from "@/components/ClubLogo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateInLang, useLanguage } from "@/lib/i18n";
+import { EmptyPitch } from "@/components/EmptyPitch";
 
 type SearchParams = { tab?: "matches" | "stats"; league?: string };
 
@@ -149,7 +150,7 @@ function MatchesList({ matches, league }: { matches: MatchListItem[]; league: st
       <section>
         <h2 className="text-2xl">{t("matches.upcoming")}</h2>
         {upcoming.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">{t("matches.noUpcoming")}</p>
+          <div className="mt-3"><EmptyPitch message={t("matches.noUpcoming")} /></div>
         ) : (
           <ul className="mt-3 space-y-3">
             {upcoming.map((match) => (
@@ -161,7 +162,7 @@ function MatchesList({ matches, league }: { matches: MatchListItem[]; league: st
       <section>
         <h2 className="text-2xl">{t("matches.results")}</h2>
         {past.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">{t("matches.noResults")}</p>
+          <div className="mt-3"><EmptyPitch message={t("matches.noResults")} /></div>
         ) : (
           <ul className="mt-3 space-y-3">
             {past.map((match) => (

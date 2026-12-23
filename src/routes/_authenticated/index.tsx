@@ -8,8 +8,8 @@ import { CountUp } from "@/components/CountUp";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { ClubLogo } from "@/components/ClubLogo";
 import { CrestStrip, FixturesAndResults, Leaders, MiniTables, PitchArt } from "@/components/HomeSections";
-import { Football3D } from "@/components/Football3D";
 import { useLanguage } from "@/lib/i18n";
+import { EmptyPitch } from "@/components/EmptyPitch";
 
 const STORY_STEPS = [
   { title: "story.1.title", body: "story.1.body" },
@@ -54,7 +54,6 @@ function Index() {
       <section data-parallax className="hero-3d grain border-b border-border bg-pitch text-pitch-foreground pitch-stripes stripes-drift">
         <div className="relative mx-auto max-w-6xl px-4 py-20">
           <PitchArt />
-          <Football3D className="hidden md:block" />
           <p className="enter label-caps text-accent">{t("home.kicker")}</p>
           <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter hero-title mt-3 max-w-5xl">{t("home.title")}</h1>
           <p style={{ "--i": 2 } as React.CSSProperties} className="enter mt-5 max-w-xl text-base opacity-85">{t("home.lead")}</p>
@@ -129,7 +128,7 @@ function Index() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="text-3xl">{t("home.latest")}</h2>
         {data.latestPlayers.length === 0 ? (
-          <p className="mt-4 max-w-md text-sm text-muted-foreground">{t("home.empty")}</p>
+          <div className="mt-6 max-w-2xl"><EmptyPitch message={t("home.empty")} /></div>
         ) : (
           <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {data.latestPlayers.map((player) => (

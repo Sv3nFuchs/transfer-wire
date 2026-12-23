@@ -14,6 +14,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { COUNTRIES, countryName } from "@/lib/flags";
 import { syncEverysportFixtures } from "@/lib/import-everysport.functions";
 import { syncTeamRoster } from "@/lib/import-roster.functions";
+import { Loading } from "@/components/Loading";
 
 export const Route = createFileRoute("/_authenticated/clubs/$clubId_/edit")({
   component: EditClubPage,
@@ -183,7 +184,7 @@ function EditClubPage() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <p className="p-10 text-center text-sm text-muted-foreground">Loading…</p>
+        <Loading label="Loading…" className="p-10" />
       </div>
     );
   }

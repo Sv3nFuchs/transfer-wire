@@ -17,7 +17,7 @@ type Props = {
 };
 
 const BTN =
-  "inline-flex items-center gap-2 rounded border border-pitch-foreground/40 px-3 py-1 font-display tracking-wide transition-colors hover:bg-pitch-foreground/10";
+  "btn-3d inline-flex items-center gap-2 rounded border border-pitch-foreground/40 px-3 py-1 font-display tracking-wide hover:bg-pitch-foreground/10";
 
 /** "Message" button on player and club pages. Messages go to the adult who owns the page. */
 export function MessageButton({ ownerId, subjectType, subjectId }: Props) {
