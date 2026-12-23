@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { leagueStatsQuery, leaguesQuery, matchesQuery } from "@/lib/queries";
+import { leagueMatchesQuery, leagueStatsQuery, leaguesQuery, matchesQuery } from "@/lib/queries";
+import type { LeagueMatchItem } from "@/lib/matches.functions";
 import type { MatchListItem } from "@/lib/matches.functions";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ClubLogo } from "@/components/ClubLogo";
@@ -94,6 +95,8 @@ function MatchesPage() {
                 ))}
               </select>
             ) : null}
+            <LeagueResults {...(league ? { league } : {})} />
+            <h2 className="mb-3 mt-10 font-display text-xl uppercase">Our matches</h2>
             <MatchesList matches={matches} league={league} />
           </TabsContent>
 
@@ -297,6 +300,43 @@ function LeagueStats({ league }: { league: string }) {
           </ol>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Every game in the followed leagues (results and coming games), grouped by league. */
+function LeagueResults({ league }: { league?: string | undefined }) {
+  const { data, isPending, error } = useQuery(leagueMatchesQuery(league));
+  if (isPending) return <p className="text-sm text-muted-foreground">Loading league games…</p>;
+  if (error) return <p className="text-sm text-destructive">Could not load league games.</p>;
+  const rows: LeagueMatchItem[] = data ?? [];
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">No league games yet.</p>;
+
+  const groups = new Map<string, LeagueMatchItem[]>();
+  for (const row of rows) groups.set(row.league, [...(groups.get(row.league) ?? []), row]);
+
+  return (
+    <div className="space-y-8">
+      {[...groups].map(([name, games]) => (
+        <section key={name}>
+          <h2 className="mb-3 font-display text-xl uppercase">{name}</h2>
+          <ul className="divide-y rounded-xl border bg-card">
+            {games.map((game) => {
+              const played = game.home_score !== null && game.away_score !== null;
+              return (
+                <li key={game.id} className="grid grid-cols-[6rem_1fr_auto_1fr] items-center gap-3 px-4 py-3 text-sm">
+                  <span className="text-muted-foreground">{formatDateInLang(game.match_date, "—")}</span>
+                  <span className="truncate text-right font-medium">{game.home_name}</span>
+                  <span className="font-display tabular-nums">
+                    {played ? `${game.home_score} – ${game.away_score}` : "–"}
+                  </span>
+                  <span className="truncate font-medium">{game.away_name}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { defineTask } from "nitro/task";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { syncTeamFixtures } from "@/lib/everysport-sync.server";
 import { isEverysportFetchEnabled } from "@/lib/everysport-fetch.server";
+import { FOLLOWED_SERIES, syncLeagueMatches } from "@/lib/league-matches.server";
 
 // Keeps fixtures and results current without an admin manually clicking
 // "Sync fixtures" — runs on the Cloudflare Cron Trigger set up in
@@ -34,6 +35,15 @@ export default defineTask<unknown>({
       }
     }
 
-    return { result: results };
+    const leagues: { league: string; games?: number; error?: string }[] = [];
+    for (const series of FOLLOWED_SERIES) {
+      try {
+        leagues.push({ league: series.league, games: await syncLeagueMatches(supabaseAdmin, series) });
+      } catch (err) {
+        leagues.push({ league: series.league, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+
+    return { result: results, leagues };
   },
 });

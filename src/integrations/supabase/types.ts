@@ -296,6 +296,51 @@ export type Database = {
         }
         Relationships: []
       }
+      league_matches: {
+        Row: {
+          away_logo_url: string | null
+          away_name: string
+          away_score: number | null
+          competition: string | null
+          external_id: string
+          home_logo_url: string | null
+          home_name: string
+          home_score: number | null
+          id: string
+          league: string
+          match_date: string
+          updated_at: string
+        }
+        Insert: {
+          away_logo_url?: string | null
+          away_name: string
+          away_score?: number | null
+          competition?: string | null
+          external_id: string
+          home_logo_url?: string | null
+          home_name: string
+          home_score?: number | null
+          id?: string
+          league: string
+          match_date: string
+          updated_at?: string
+        }
+        Update: {
+          away_logo_url?: string | null
+          away_name?: string
+          away_score?: number | null
+          competition?: string | null
+          external_id?: string
+          home_logo_url?: string | null
+          home_name?: string
+          home_score?: number | null
+          id?: string
+          league?: string
+          match_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       match_player_ratings: {
         Row: {
           aerial_duels_won: number | null

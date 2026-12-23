@@ -210,3 +210,21 @@ export const getLeagueStats = createServerFn({ method: "GET" })
 
     return { standings, topScorers, topRatings };
   });
+
+/** Every game in the followed leagues, newest first. Filtered by league when one is given. */
+export const listLeagueMatches = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { league?: string } | undefined) => input ?? {})
+  .handler(async ({ data, context }) => {
+    let query = context.supabase
+      .from("league_matches")
+      .select("id, league, match_date, home_name, home_logo_url, away_name, away_logo_url, home_score, away_score")
+      .order("match_date", { ascending: false })
+      .limit(300);
+    if (data.league) query = query.eq("league", data.league);
+    const { data: rows, error } = await query;
+    if (error) throw new Error(error.message);
+    return rows ?? [];
+  });
+
+export type LeagueMatchItem = Awaited<ReturnType<typeof listLeagueMatches>>[number];
