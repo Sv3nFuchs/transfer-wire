@@ -16,10 +16,12 @@ export default defineTask<unknown>({
     // Switched off until Everysport gives permission: no database reads, no requests.
     if (!isEverysportFetchEnabled()) return { result: "skipped: Everysport fetching is switched off" };
 
+    // Everysport only gave permission for grassroots divisions 4–6; other leagues are not fetched.
     const { data: teams, error } = await supabaseAdmin
       .from("teams")
       .select("id, league, everysport_url")
-      .not("everysport_url", "is", null);
+      .not("everysport_url", "is", null)
+      .or("league.ilike.Division 4%,league.ilike.Division 5%,league.ilike.Division 6%");
     if (error) throw new Error(error.message);
 
     const results: { teamId: string; imported?: number; tableRows?: number; error?: string }[] = [];

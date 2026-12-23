@@ -33,12 +33,14 @@ describe("fixtures:sync task", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  it("goes looking for teams once the switch is on", async () => {
+  it("only looks at grassroots divisions 4–6 once the switch is on", async () => {
     vi.stubEnv("EVERYSPORT_FETCH_ENABLED", "true");
-    from.mockReturnValue({ select: () => ({ not: async () => ({ data: [], error: null }) }) });
+    const or = vi.fn(async () => ({ data: [], error: null }));
+    from.mockReturnValue({ select: () => ({ not: () => ({ or }) }) });
 
     await runTask();
 
     expect(from).toHaveBeenCalledWith("teams");
+    expect(or.mock.calls[0]?.[0]).toMatch(/Division 4.*Division 5.*Division 6/);
   });
 });
