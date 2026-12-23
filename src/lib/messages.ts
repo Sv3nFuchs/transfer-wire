@@ -146,13 +146,20 @@ export function useConversations() {
   });
 }
 
-export type ThreadMessage = { id: string; sender_id: string; body: string; created_at: string };
+export type ThreadMessage = {
+  id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+  edited_at: string | null;
+  unsent_at: string | null;
+};
 
 /** The newest 500 messages, oldest first. Taking the oldest 500 would hide new messages in long chats. */
 export async function fetchThread(conversationId: string): Promise<ThreadMessage[]> {
   const { data, error } = await supabase
     .from("messages")
-    .select("id, sender_id, body, created_at")
+    .select("id, sender_id, body, created_at, edited_at, unsent_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(500);
@@ -189,6 +196,38 @@ export function useSendMessage(conversationId: string) {
         .from("messages")
         .insert({ conversation_id: conversationId, sender_id: me, body: body.trim() });
       if (error) throw new Error("This message could not be sent. You may have been blocked.");
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Only the sender can edit, and the database rejects edits to unsent messages. */
+export function useEditMessage(conversationId: string) {
+  const refresh = useRefreshMessages();
+  return useMutation({
+    mutationFn: async ({ messageId, body }: { messageId: string; body: string }) => {
+      const { error } = await supabase
+        .from("messages")
+        .update({ body: body.trim() })
+        .eq("id", messageId)
+        .eq("conversation_id", conversationId);
+      if (error) throw new Error("This message could not be edited.");
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Unsending keeps the row but the database replaces its text with a placeholder. */
+export function useUnsendMessage(conversationId: string) {
+  const refresh = useRefreshMessages();
+  return useMutation({
+    mutationFn: async (messageId: string) => {
+      const { error } = await supabase
+        .from("messages")
+        .update({ unsent_at: new Date().toISOString() })
+        .eq("id", messageId)
+        .eq("conversation_id", conversationId);
+      if (error) throw new Error("This message could not be unsent.");
     },
     onSuccess: refresh,
   });

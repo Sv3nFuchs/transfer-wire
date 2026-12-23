@@ -23,6 +23,8 @@ import { Route as AuthenticatedClubsIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedClubsClubIdRouteImport } from './routes/_authenticated/clubs.$clubId'
 import { Route as AuthenticatedMatchesIndexRouteImport } from './routes/_authenticated/matches.index'
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches.$matchId'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages.index'
+import { Route as AuthenticatedMessagesConversationIdRouteImport } from './routes/_authenticated/messages.$conversationId'
 import { Route as AuthenticatedPlayersIndexRouteImport } from './routes/_authenticated/players.index'
 import { Route as AuthenticatedPlayersPlayerIdRouteImport } from './routes/_authenticated/players.$playerId'
 import { Route as AuthenticatedClubsClubIdEditRouteImport } from './routes/_authenticated/clubs.$clubId_.edit'
@@ -102,6 +104,18 @@ const AuthenticatedMatchesMatchIdRoute =
     path: '/matches/$matchId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedMessagesRoute,
+  } as any)
+const AuthenticatedMessagesConversationIdRoute =
+  AuthenticatedMessagesConversationIdRouteImport.update({
+    id: '/$conversationId',
+    path: '/$conversationId',
+    getParentRoute: () => AuthenticatedMessagesRoute,
+  } as any)
 const AuthenticatedPlayersIndexRoute =
   AuthenticatedPlayersIndexRouteImport.update({
     id: '/players/',
@@ -148,12 +162,14 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/following': typeof AuthenticatedFollowingRoute
-  '/messages': typeof AuthenticatedMessagesRoute
+  '/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/players/$playerId': typeof AuthenticatedPlayersPlayerIdRoute
   '/clubs/': typeof AuthenticatedClubsIndexRoute
   '/matches/': typeof AuthenticatedMatchesIndexRoute
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/players/': typeof AuthenticatedPlayersIndexRoute
   '/clubs/$clubId/edit': typeof AuthenticatedClubsClubIdEditRoute
   '/matches/$matchId/edit': typeof AuthenticatedMatchesMatchIdEditRoute
@@ -168,13 +184,14 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/following': typeof AuthenticatedFollowingRoute
-  '/messages': typeof AuthenticatedMessagesRoute
   '/': typeof AuthenticatedIndexRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/players/$playerId': typeof AuthenticatedPlayersPlayerIdRoute
   '/clubs': typeof AuthenticatedClubsIndexRoute
   '/matches': typeof AuthenticatedMatchesIndexRoute
+  '/messages': typeof AuthenticatedMessagesIndexRoute
   '/players': typeof AuthenticatedPlayersIndexRoute
   '/clubs/$clubId/edit': typeof AuthenticatedClubsClubIdEditRoute
   '/matches/$matchId/edit': typeof AuthenticatedMatchesMatchIdEditRoute
@@ -191,13 +208,15 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/following': typeof AuthenticatedFollowingRoute
-  '/_authenticated/messages': typeof AuthenticatedMessagesRoute
+  '/_authenticated/messages': typeof AuthenticatedMessagesRouteWithChildren
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/_authenticated/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/_authenticated/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/_authenticated/players/$playerId': typeof AuthenticatedPlayersPlayerIdRoute
   '/_authenticated/clubs/': typeof AuthenticatedClubsIndexRoute
   '/_authenticated/matches/': typeof AuthenticatedMatchesIndexRoute
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/players/': typeof AuthenticatedPlayersIndexRoute
   '/_authenticated/clubs/$clubId_/edit': typeof AuthenticatedClubsClubIdEditRoute
   '/_authenticated/matches/$matchId_/edit': typeof AuthenticatedMatchesMatchIdEditRoute
@@ -218,9 +237,11 @@ export interface FileRouteTypes {
     | '/messages'
     | '/clubs/$clubId'
     | '/matches/$matchId'
+    | '/messages/$conversationId'
     | '/players/$playerId'
     | '/clubs/'
     | '/matches/'
+    | '/messages/'
     | '/players/'
     | '/clubs/$clubId/edit'
     | '/matches/$matchId/edit'
@@ -235,13 +256,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/dashboard'
     | '/following'
-    | '/messages'
     | '/'
     | '/clubs/$clubId'
     | '/matches/$matchId'
+    | '/messages/$conversationId'
     | '/players/$playerId'
     | '/clubs'
     | '/matches'
+    | '/messages'
     | '/players'
     | '/clubs/$clubId/edit'
     | '/matches/$matchId/edit'
@@ -261,9 +283,11 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/clubs/$clubId'
     | '/_authenticated/matches/$matchId'
+    | '/_authenticated/messages/$conversationId'
     | '/_authenticated/players/$playerId'
     | '/_authenticated/clubs/'
     | '/_authenticated/matches/'
+    | '/_authenticated/messages/'
     | '/_authenticated/players/'
     | '/_authenticated/clubs/$clubId_/edit'
     | '/_authenticated/matches/$matchId_/edit'
@@ -380,6 +404,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMatchesMatchIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedMessagesRoute
+    }
+    '/_authenticated/messages/$conversationId': {
+      id: '/_authenticated/messages/$conversationId'
+      path: '/$conversationId'
+      fullPath: '/messages/$conversationId'
+      preLoaderRoute: typeof AuthenticatedMessagesConversationIdRouteImport
+      parentRoute: typeof AuthenticatedMessagesRoute
+    }
     '/_authenticated/players/': {
       id: '/_authenticated/players/'
       path: '/players'
@@ -425,10 +463,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedMessagesRouteChildren {
+  AuthenticatedMessagesConversationIdRoute: typeof AuthenticatedMessagesConversationIdRoute
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
+}
+
+const AuthenticatedMessagesRouteChildren: AuthenticatedMessagesRouteChildren = {
+  AuthenticatedMessagesConversationIdRoute:
+    AuthenticatedMessagesConversationIdRoute,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
+}
+
+const AuthenticatedMessagesRouteWithChildren =
+  AuthenticatedMessagesRoute._addFileChildren(
+    AuthenticatedMessagesRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFollowingRoute: typeof AuthenticatedFollowingRoute
-  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
+  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedClubsClubIdRoute: typeof AuthenticatedClubsClubIdRoute
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
@@ -445,7 +499,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFollowingRoute: AuthenticatedFollowingRoute,
-  AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
+  AuthenticatedMessagesRoute: AuthenticatedMessagesRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedClubsClubIdRoute: AuthenticatedClubsClubIdRoute,
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,

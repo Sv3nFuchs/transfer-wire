@@ -160,6 +160,8 @@ export type Database = {
       }
       messages: {
         Row: {
+          edited_at: string | null
+          unsent_at: string | null
           body: string
           conversation_id: string
           created_at: string
@@ -167,6 +169,8 @@ export type Database = {
           sender_id: string
         }
         Insert: {
+          edited_at?: string | null
+          unsent_at?: string | null
           body: string
           conversation_id: string
           created_at?: string
@@ -174,6 +178,8 @@ export type Database = {
           sender_id: string
         }
         Update: {
+          edited_at?: string | null
+          unsent_at?: string | null
           body?: string
           conversation_id?: string
           created_at?: string

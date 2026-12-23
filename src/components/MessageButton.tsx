@@ -50,7 +50,7 @@ export function MessageButton({ ownerId, subjectType, subjectId }: Props) {
         onSuccess: (conversationId) => {
           setOpen(false);
           setBody("");
-          void navigate({ to: "/messages", search: { c: conversationId } });
+          void navigate({ to: "/messages/$conversationId", params: { conversationId } });
         },
         onError: (error) => toast.error(error.message),
       },
