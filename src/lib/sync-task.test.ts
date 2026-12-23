@@ -35,7 +35,7 @@ describe("fixtures:sync task", () => {
 
   it("only looks at grassroots divisions 4–6 once the switch is on", async () => {
     vi.stubEnv("EVERYSPORT_FETCH_ENABLED", "true");
-    const or = vi.fn(async () => ({ data: [], error: null }));
+    const or = vi.fn(async (_filter: string) => ({ data: [] as unknown[], error: null }));
     from.mockReturnValue({ select: () => ({ not: () => ({ or }) }) });
 
     await runTask();

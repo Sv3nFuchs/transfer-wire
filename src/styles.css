@@ -872,3 +872,90 @@ html[data-intro="play"] .logo-stem {
     inset 0 22px 26px -22px oklch(0.3 0.05 152 / 0.28),
     inset 0 -22px 26px -22px oklch(0.3 0.05 152 / 0.2);
 }
+
+/* Home page: oversized type, grain texture, scroll story, stat showcase, reflections. */
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.75rem, 12vw, 10.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.grain {
+  isolation: isolate;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The ball's floor reflection (Chromium and Safari; other browsers simply show no reflection). */
+.football3d__ball {
+  -webkit-box-reflect: below 4px linear-gradient(transparent 62%, oklch(1 0 0 / 0.28));
+}
+.cta-arrow {
+  display: inline-block;
+  margin-left: 0.5rem;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+a:hover > .cta-arrow {
+  transform: translateX(6px);
+}
+.stat-cell {
+  transition: background-color 0.4s ease;
+}
+.stat-cell:hover {
+  background-color: color-mix(in oklab, var(--accent) 14%, var(--card));
+}
+.stat-num {
+  display: inline-block;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stat-cell:hover .stat-num {
+  transform: scale(1.06);
+}
+.story-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 16vw, 12rem);
+  line-height: 0.8;
+  color: var(--accent);
+}
+.story-progress {
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story-step {
+      animation: story-light linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .story-progress {
+      animation: story-grow linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes story-light {
+  from {
+    opacity: 0.2;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes story-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

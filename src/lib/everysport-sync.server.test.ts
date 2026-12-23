@@ -28,10 +28,12 @@ function fakeSupabase() {
           return { error: null };
         },
         delete: () => ({
-          eq: async (column: string, value: unknown) => {
-            ops.push({ table, op: "delete", filter: { [column]: value } });
-            return { error: null };
-          },
+          eq: (column: string, value: unknown) => ({
+            not: async (column2: string, _op: string, list: string) => {
+              ops.push({ table, op: "delete", filter: { [column]: value, [`not ${column2}`]: list } });
+              return { error: null };
+            },
+          }),
         }),
       };
     },
@@ -99,16 +101,21 @@ describe("syncTeamFixtures", () => {
     expect(matchUpserts(admin.ops)[0]?.payload).toMatchObject({ created_by: "user-1" });
   });
 
-  it("replaces the league table: deletes that league's rows, then inserts the fresh ones", async () => {
+  it("replaces the league table: inserts the fresh rows, then deletes only the rows they replace", async () => {
     serve(everysportPageHtml({ games: [], table: [{ team: ME, pts: 9 }, { team: OPPONENT, pts: 4 }] }));
     const { supabase, ops } = fakeSupabase();
     const { tableRows } = await syncTeamFixtures(supabase, TEAM);
 
     const table = ops.filter((o) => o.table === "league_standings");
-    expect(table.map((o) => o.op)).toEqual(["delete", "insert"]);
-    expect(table[0]?.filter).toEqual({ league: "Test League" });
+    expect(table.map((o) => o.op)).toEqual(["insert", "delete"]);
     expect(tableRows).toBe(2);
-    expect((table[1]?.payload as any[]).map((r) => [r.position, r.points])).toEqual([[1, 9], [2, 4]]);
+    const inserted = table[0]?.payload as { id: string; position: number; points: number }[];
+    expect(inserted.map((r) => [r.position, r.points])).toEqual([[1, 9], [2, 4]]);
+    // The delete keeps the new rows and removes everything else in that league.
+    expect(table[1]?.filter).toEqual({
+      league: "Test League",
+      "not id": `(${inserted.map((r) => r.id).join(",")})`,
+    });
   });
 
   it("does not touch the league table when the team has no league", async () => {

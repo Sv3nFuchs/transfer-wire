@@ -1,3 +1,4 @@
+import { escapeLike } from "./like";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { fetchEverysportHtml } from "./everysport-fetch.server";
@@ -58,7 +59,6 @@ export function collectEverysportTeams(html: string) {
   };
 }
 
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 export async function importClubsFromEverysport(
   supabase: SupabaseClient<Database>,
@@ -90,6 +90,7 @@ export async function importClubsFromEverysport(
       .from("clubs")
       .select("id, logo_url, level")
       .ilike("name", escapeLike(team.name))
+      .limit(1)
       .maybeSingle();
     if (byName) {
       // Same club added by hand earlier: attach the Everysport id and fill

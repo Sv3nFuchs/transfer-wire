@@ -17,6 +17,7 @@ import { Pitch3D } from "@/components/Pitch3D";
 import { CountryFlag } from "@/components/CountryFlag";
 import { UsStateFlag } from "@/components/UsStateFlag";
 import { calculateAge, isBirthdayToday } from "@/lib/age";
+import { todayIso } from "@/lib/today";
 import { getPositionCoords, getSecondaryPositionCoords, parsePosition } from "@/lib/pitch-position";
 import { Cake, IdCard, Play, Shirt, Star } from "lucide-react";
 import { SoccerBall } from "@/components/icons/SoccerBall";
@@ -786,7 +787,7 @@ function PlayerPage() {
   const { t } = useLanguage();
   if (!player) return <PlayerNotFound />;
   const activeTab = tab ?? "profile";
-  const currentAge = player.birth_date ? calculateAge(player.birth_date, new Date().toISOString().slice(0, 10)) : null;
+  const currentAge = player.birth_date ? calculateAge(player.birth_date, todayIso()) : null;
   const birthdayToday = player.birth_date ? isBirthdayToday(player.birth_date) : false;
   const parsedPosition = parsePosition(player.position);
 

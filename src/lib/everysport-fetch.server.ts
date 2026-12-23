@@ -2,6 +2,9 @@ import { BOT_USER_AGENT } from "./bot-user-agent.server";
 
 const ALLOWED_HOSTS = new Set(["www.everysport.com", "everysport.com"]);
 
+const FETCH_TIMEOUT_MS = 15_000;
+const MAX_REDIRECTS = 3;
+
 const NOT_ALLOWED = "Only everysport.com league or team page URLs can be used.";
 
 export const FETCH_SWITCHED_OFF =
@@ -34,12 +37,22 @@ export async function fetchEverysportHtml(rawUrl: string): Promise<string> {
   } catch {
     throw new Error("That doesn't look like a valid URL.");
   }
-  assertAllowed(parsed);
-
-  const res = await fetch(parsed.toString(), {
-    headers: { "User-Agent": BOT_USER_AGENT },
-  });
-  if (res.url) assertAllowed(new URL(res.url));
-  if (!res.ok) throw new Error(`Everysport request failed: ${res.status} ${res.statusText}`);
-  return res.text();
+  // Redirects are followed by hand so every address is checked before it is requested.
+  let current = parsed;
+  for (let hops = 0; ; hops += 1) {
+    assertAllowed(current);
+    const res = await fetch(current.toString(), {
+      headers: { "User-Agent": BOT_USER_AGENT },
+      redirect: "manual",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    const location = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && location) {
+      if (hops >= MAX_REDIRECTS) throw new Error("Everysport redirected too many times.");
+      current = new URL(location, current);
+      continue;
+    }
+    if (!res.ok) throw new Error(`Everysport request failed: ${res.status} ${res.statusText}`);
+    return res.text();
+  }
 }

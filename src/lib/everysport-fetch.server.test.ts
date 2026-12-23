@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchEverysportHtml } from "./everysport-fetch.server";
 
 function stubFetch(response: Partial<Response> & { text?: () => Promise<string> }) {
-  const fn = vi.fn(async (_url: string, _init?: RequestInit) => response as Response);
+  const fn = vi.fn(async (_url: string, _init?: RequestInit) => ({ headers: new Headers(), ...response }) as Response);
   vi.stubGlobal("fetch", fn);
   return fn;
 }
@@ -55,9 +55,24 @@ describe("fetchEverysportHtml", () => {
     expect(fn).toHaveBeenCalledWith("https://www.everysport.com/team/1", expect.anything());
   });
 
-  it("refuses a page that redirects to another host", async () => {
-    stubFetch({ ok: true, url: "https://evil.example.com/landing", text: async () => "<html>bad</html>" });
+  it("refuses a redirect to another host before requesting it", async () => {
+    const fn = stubFetch({
+      ok: false,
+      status: 302,
+      headers: new Headers({ location: "https://evil.example.com/landing" }),
+    });
     await expect(fetchEverysportHtml("https://www.everysport.com/team/1")).rejects.toThrow(/everysport\.com/);
+    expect(fn.mock.calls.map((c) => c[0])).toEqual(["https://www.everysport.com/team/1"]);
+  });
+
+  it("follows a redirect that stays on everysport.com", async () => {
+    const fn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 301, headers: { location: "https://www.everysport.com/team/2" } }))
+      .mockResolvedValueOnce(new Response("<html>ok</html>", { status: 200 }));
+    vi.stubGlobal("fetch", fn);
+    await expect(fetchEverysportHtml("https://www.everysport.com/team/1")).resolves.toBe("<html>ok</html>");
+    expect(fn.mock.calls[1]?.[0]).toBe("https://www.everysport.com/team/2");
   });
 
   it("reports a failed request", async () => {

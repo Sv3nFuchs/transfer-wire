@@ -65,58 +65,82 @@ export type ConversationSummary = {
   blockedByMe: boolean;
 };
 
+export async function fetchConversations(): Promise<ConversationSummary[]> {
+  const me = await currentUserId();
+  if (!me) return [];
+  const { data: mine, error } = await supabase
+    .from("conversation_members")
+    .select("conversation_id, last_read_at")
+    .eq("user_id", me);
+  if (error) throw new Error(error.message);
+  const ids = (mine ?? []).map((m) => m.conversation_id);
+  if (ids.length === 0) return [];
+
+  const [others, blocks] = await Promise.all([
+    supabase.from("conversation_members").select("conversation_id, user_id").in("conversation_id", ids).neq("user_id", me),
+    supabase.from("user_blocks").select("blocked_id").eq("blocker_id", me),
+  ]);
+  for (const r of [others, blocks]) if (r.error) throw new Error(r.error.message);
+
+  // Per conversation, ask for its newest message and its unread count. A single
+  // shared "newest 400 messages" query would drop any chat with no recent message.
+  const rows = await Promise.all(
+    (mine ?? []).map(async (m) => {
+      const other = (others.data ?? []).find((o) => o.conversation_id === m.conversation_id);
+      if (!other) return null;
+      const [last, unread] = await Promise.all([
+        supabase
+          .from("messages")
+          .select("body, created_at")
+          .eq("conversation_id", m.conversation_id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("messages")
+          .select("id", { count: "exact", head: true })
+          .eq("conversation_id", m.conversation_id)
+          .neq("sender_id", me)
+          .gt("created_at", m.last_read_at),
+      ]);
+      if (last.error) throw new Error(last.error.message);
+      if (unread.error) throw new Error(unread.error.message);
+      if (!last.data) return null;
+      return { other, last: last.data, unread: unread.count ?? 0, conversationId: m.conversation_id };
+    }),
+  );
+
+  const otherIds = [...new Set(rows.flatMap((r) => (r ? [r.other.user_id] : [])))];
+  const names = otherIds.length
+    ? await supabase.from("messaging_profiles").select("user_id, display_name").in("user_id", otherIds)
+    : { data: [], error: null };
+  if (names.error) throw new Error(names.error.message);
+  const nameOf = new Map((names.data ?? []).map((n) => [n.user_id, n.display_name]));
+  const blocked = new Set((blocks.data ?? []).map((b) => b.blocked_id));
+
+  return rows
+    .flatMap((r) =>
+      r
+        ? [
+            {
+              id: r.conversationId,
+              otherId: r.other.user_id,
+              otherName: nameOf.get(r.other.user_id) ?? "Member",
+              lastBody: r.last.body,
+              lastAt: r.last.created_at,
+              unread: r.unread,
+              blockedByMe: blocked.has(r.other.user_id),
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+}
+
 export function useConversations() {
   return useQuery({
     queryKey: ["conversations"],
-    queryFn: async (): Promise<ConversationSummary[]> => {
-      const me = await currentUserId();
-      if (!me) return [];
-      const { data: mine, error } = await supabase
-        .from("conversation_members")
-        .select("conversation_id, last_read_at")
-        .eq("user_id", me);
-      if (error) throw new Error(error.message);
-      const ids = (mine ?? []).map((m) => m.conversation_id);
-      if (ids.length === 0) return [];
-
-      const [others, messages, blocks] = await Promise.all([
-        supabase.from("conversation_members").select("conversation_id, user_id").in("conversation_id", ids).neq("user_id", me),
-        supabase
-          .from("messages")
-          .select("conversation_id, sender_id, body, created_at")
-          .in("conversation_id", ids)
-          .order("created_at", { ascending: false })
-          .limit(400),
-        supabase.from("user_blocks").select("blocked_id").eq("blocker_id", me),
-      ]);
-      for (const r of [others, messages, blocks]) if (r.error) throw new Error(r.error.message);
-
-      const otherIds = [...new Set((others.data ?? []).map((o) => o.user_id))];
-      const names = otherIds.length
-        ? await supabase.from("messaging_profiles").select("user_id, display_name").in("user_id", otherIds)
-        : { data: [], error: null };
-      if (names.error) throw new Error(names.error.message);
-      const nameOf = new Map((names.data ?? []).map((n) => [n.user_id, n.display_name]));
-      const blocked = new Set((blocks.data ?? []).map((b) => b.blocked_id));
-
-      const summaries: ConversationSummary[] = [];
-      for (const m of mine ?? []) {
-        const other = (others.data ?? []).find((o) => o.conversation_id === m.conversation_id);
-        const inConv = (messages.data ?? []).filter((x) => x.conversation_id === m.conversation_id);
-        const last = inConv[0];
-        if (!other || !last) continue;
-        summaries.push({
-          id: m.conversation_id,
-          otherId: other.user_id,
-          otherName: nameOf.get(other.user_id) ?? "Member",
-          lastBody: last.body,
-          lastAt: last.created_at,
-          unread: inConv.filter((x) => x.sender_id !== me && x.created_at > m.last_read_at).length,
-          blockedByMe: blocked.has(other.user_id),
-        });
-      }
-      return summaries.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
-    },
+    queryFn: fetchConversations,
     refetchInterval: 15_000,
     retry: false,
   });
@@ -124,20 +148,23 @@ export function useConversations() {
 
 export type ThreadMessage = { id: string; sender_id: string; body: string; created_at: string };
 
+/** The newest 500 messages, oldest first. Taking the oldest 500 would hide new messages in long chats. */
+export async function fetchThread(conversationId: string): Promise<ThreadMessage[]> {
+  const { data, error } = await supabase
+    .from("messages")
+    .select("id, sender_id, body, created_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []).reverse();
+}
+
 export function useThread(conversationId: string | undefined) {
   return useQuery({
     queryKey: ["thread", conversationId],
     enabled: !!conversationId,
-    queryFn: async (): Promise<ThreadMessage[]> => {
-      const { data, error } = await supabase
-        .from("messages")
-        .select("id, sender_id, body, created_at")
-        .eq("conversation_id", conversationId!)
-        .order("created_at", { ascending: true })
-        .limit(500);
-      if (error) throw new Error(error.message);
-      return data ?? [];
-    },
+    queryFn: () => fetchThread(conversationId!),
     refetchInterval: 8_000,
     retry: false,
   });

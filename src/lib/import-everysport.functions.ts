@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { syncTeamFixtures } from "./everysport-sync.server";
 import { importClubsFromEverysport } from "./everysport-clubs.server";
+import { requireAdmin } from "./require-admin.server";
 
 export const importEverysportClubs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -9,13 +10,7 @@ export const importEverysportClubs = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    const { data: adminRole } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!adminRole) throw new Error("Only an admin can import clubs.");
+    await requireAdmin(supabase, userId, "Only an admin can import clubs.");
 
     return importClubsFromEverysport(supabase, { url: data.url, level: data.level, userId });
   });
@@ -26,13 +21,7 @@ export const syncEverysportFixtures = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    const { data: adminRole } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!adminRole) throw new Error("Only an admin can sync fixtures.");
+    await requireAdmin(supabase, userId, "Only an admin can sync fixtures.");
 
     const { data: team, error: teamError } = await supabase
       .from("teams")

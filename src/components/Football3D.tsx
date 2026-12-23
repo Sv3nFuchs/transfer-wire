@@ -43,6 +43,7 @@ VERTS.forEach((a, i) => {
 
 const IDLE_SPIN = 0.55; // radians per second
 const BASE_PITCH = -0.38;
+const LIGHT_REST = { x: -0.3, y: -0.36 };
 
 /** Faux-3D football: real sphere geometry projected to SVG each frame, no 3D library. Drag to spin it. */
 export function Football3D({ className = "" }: { className?: string }) {
@@ -51,6 +52,9 @@ export function Football3D({ className = "" }: { className?: string }) {
   const pentagonRefs = useRef<(SVGPolygonElement | null)[]>([]);
   const seamRefs = useRef<(SVGPolylineElement | null)[]>([]);
   const motion = useRef({ yaw: 0.6, pitch: BASE_PITCH, vYaw: IDLE_SPIN, vPitch: 0, dragging: false, lastX: 0, lastY: 0 });
+  // Where the light sits on the ball: the highlight eases towards the pointer, or rests top-left.
+  const light = useRef({ x: LIGHT_REST.x, y: LIGHT_REST.y, tx: LIGHT_REST.x, ty: LIGHT_REST.y });
+  const shineRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -84,6 +88,8 @@ export function Football3D({ className = "" }: { className?: string }) {
         el.style.visibility = centreZ < -0.3 ? "hidden" : "visible";
         el.setAttribute("points", projected.map(toPoint).join(" "));
       });
+      shineRef.current?.setAttribute("cx", light.current.x.toFixed(3));
+      shineRef.current?.setAttribute("cy", light.current.y.toFixed(3));
       SEAMS.forEach((points, i) => {
         const el = seamRefs.current[i];
         if (!el) return;
@@ -107,6 +113,9 @@ export function Football3D({ className = "" }: { className?: string }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (visible && !document.hidden) {
+        const ease = Math.min(1, dt * 3);
+        light.current.x += (light.current.tx - light.current.x) * ease;
+        light.current.y += (light.current.ty - light.current.y) * ease;
         if (!m.dragging) {
           m.vYaw += (IDLE_SPIN - m.vYaw) * Math.min(1, dt * 1.6);
           m.vPitch *= 0.9;
@@ -133,6 +142,11 @@ export function Football3D({ className = "" }: { className?: string }) {
   };
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const m = motion.current;
+    const rect = event.currentTarget.getBoundingClientRect();
+    light.current.tx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    light.current.ty = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    light.current.tx = Math.max(-0.6, Math.min(0.6, light.current.tx * 0.55));
+    light.current.ty = Math.max(-0.6, Math.min(0.6, light.current.ty * 0.55));
     if (!m.dragging) return;
     const dx = event.clientX - m.lastX;
     const dy = event.clientY - m.lastY;
@@ -144,6 +158,10 @@ export function Football3D({ className = "" }: { className?: string }) {
   };
   const onPointerEnd = () => {
     motion.current.dragging = false;
+  };
+  const onPointerLeave = () => {
+    light.current.tx = LIGHT_REST.x;
+    light.current.ty = LIGHT_REST.y;
   };
 
   return (
@@ -157,6 +175,7 @@ export function Football3D({ className = "" }: { className?: string }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
+          onPointerLeave={onPointerLeave}
         >
           <svg viewBox="-1.04 -1.04 2.08 2.08" className="size-full">
             <defs>
@@ -169,8 +188,9 @@ export function Football3D({ className = "" }: { className?: string }) {
                 <stop offset="0.45" stopColor="#000" stopOpacity="0" />
                 <stop offset="1" stopColor="#0a1a10" stopOpacity="0.5" />
               </radialGradient>
-              <radialGradient id={`${uid}-shine`} cx="0.3" cy="0.24" r="0.34">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
+              <radialGradient id={`${uid}-shine`}>
+                <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
+                <stop offset="0.35" stopColor="#fff" stopOpacity="0.35" />
                 <stop offset="1" stopColor="#fff" stopOpacity="0" />
               </radialGradient>
               <clipPath id={`${uid}-clip`}>
@@ -204,7 +224,9 @@ export function Football3D({ className = "" }: { className?: string }) {
               ))}
             </g>
             <circle r="1" fill={`url(#${uid}-shade)`} />
-            <circle r="1" fill={`url(#${uid}-shine)`} />
+            <g clipPath={`url(#${uid}-clip)`}>
+              <circle ref={shineRef} r="0.5" cx={LIGHT_REST.x} cy={LIGHT_REST.y} fill={`url(#${uid}-shine)`} />
+            </g>
           </svg>
         </div>
       </div>

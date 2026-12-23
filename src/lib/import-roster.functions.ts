@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BOT_USER_AGENT } from "./bot-user-agent.server";
+import { requireAdmin } from "./require-admin.server";
 
 type RosterPlayerNode = {
   jerseyNumber: string | null;
@@ -39,13 +40,7 @@ export const syncTeamRoster = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    const { data: adminRole } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!adminRole) throw new Error("Only an admin can sync a roster.");
+    await requireAdmin(supabase, userId, "Only an admin can sync a roster.");
 
     const { data: team, error: teamError } = await supabase
       .from("teams")
@@ -55,8 +50,10 @@ export const syncTeamRoster = createServerFn({ method: "POST" })
     if (teamError) throw new Error(teamError.message);
     if (!team?.roster_url) throw new Error("This team has no roster URL set.");
 
+    if (!/^https:\/\//i.test(team.roster_url)) throw new Error("The roster URL must start with https://.");
     const res = await fetch(team.roster_url, {
       headers: { "User-Agent": BOT_USER_AGENT },
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`Roster request failed: ${res.status} ${res.statusText}`);
     const nodes = parseRosterPage(await res.text());

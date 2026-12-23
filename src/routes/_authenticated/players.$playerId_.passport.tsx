@@ -10,6 +10,7 @@ import { calculateAge } from "@/lib/age";
 import { isIndexablePlayer } from "@/lib/seo";
 import { Play, Printer } from "lucide-react";
 import type { ReactNode } from "react";
+import { todayIso } from "@/lib/today";
 
 export const Route = createFileRoute("/_authenticated/players/$playerId_/passport")({
   loader: async ({ context, params }) => {
@@ -58,7 +59,7 @@ function PassportPage() {
     }
   }
   const avgRating = ratedCount > 0 ? weightedTotal / ratedCount : null;
-  const age = player.birth_date ? calculateAge(player.birth_date, new Date().toISOString().slice(0, 10)) : null;
+  const age = player.birth_date ? calculateAge(player.birth_date, todayIso()) : null;
 
   // Every distinct club from club-type transfers, excluding the current one
   // (already shown in the header) — mirrors how Schools Played For is built.
@@ -234,7 +235,7 @@ function PassportPage() {
           ) : null}
 
           <footer className="mt-8 border-t border-border pt-4 text-xs text-muted-foreground">
-            {t("player.passportFooter")} {formatDateInLang(new Date().toISOString().slice(0, 10), "")}
+            {t("player.passportFooter")} {formatDateInLang(todayIso(), "")}
             {player.highlight_video_url ? <span className="hidden print:inline"> · {player.highlight_video_url}</span> : null}
           </footer>
         </div>

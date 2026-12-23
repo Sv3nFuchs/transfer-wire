@@ -118,10 +118,10 @@ export async function syncTeamFixtures(
 
   let tableRows = 0;
   if (team.league && standings.length > 0) {
-    const { error: deleteError } = await supabase.from("league_standings").delete().eq("league", team.league);
-    if (deleteError) throw new Error(`Could not refresh the league table: ${deleteError.message}`);
-
+    // Insert the fresh table first, then delete the old rows. If the insert fails,
+    // the old table stays in place instead of the league being left empty.
     const rows = standings.map((row) => ({
+      id: crypto.randomUUID(),
       league: team.league!,
       position: row.position,
       team_name: row.team.name,
@@ -137,6 +137,12 @@ export async function syncTeamFixtures(
     }));
     const { error: insertError } = await supabase.from("league_standings").insert(rows);
     if (insertError) throw new Error(`Could not save the league table: ${insertError.message}`);
+    const { error: deleteError } = await supabase
+      .from("league_standings")
+      .delete()
+      .eq("league", team.league)
+      .not("id", "in", `(${rows.map((r) => r.id).join(",")})`);
+    if (deleteError) throw new Error(`Could not remove the old league table: ${deleteError.message}`);
     tableRows = rows.length;
   }
 

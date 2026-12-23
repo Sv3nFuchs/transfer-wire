@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveLogoUrls, applyLogo } from "./logo-urls.server";
+import { escapeLike } from "./like";
+import { fetchAllRows } from "./fetch-all";
+import { todayIso } from "./today";
 
 export const listPlayers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -14,7 +17,7 @@ export const listPlayers = createServerFn({ method: "GET" })
       )
       .order("created_at", { ascending: false })
       .limit(60);
-    if (data.q) query = query.ilike("full_name", `%${data.q}%`);
+    if (data.q) query = query.ilike("full_name", `%${escapeLike(data.q)}%`);
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
     return rows ?? [];
@@ -217,7 +220,7 @@ export const listClubs = createServerFn({ method: "GET" })
       .select("id, name, city, country, country_code, level, founded_year, logo_url, teams(id), players(id)")
       .order("name", { ascending: true })
       .limit(CLUB_LIST_LIMIT);
-    if (data.q) query = query.ilike("name", `%${data.q}%`);
+    if (data.q) query = query.ilike("name", `%${escapeLike(data.q)}%`);
     if (data.country) query = query.eq("country", data.country);
     if (data.league) {
       // A club belongs to a league through its teams.
@@ -314,9 +317,13 @@ export const getOverview = createServerFn({ method: "GET" })
       .from("league_standings")
       .select("league, position, team_name, team_logo_url, played, goals_for, goals_against, points")
       .order("position", { ascending: true }),
-    supabase
-      .from("player_season_stats")
-      .select("player_id, goals, rated_matches, average_rating, players(full_name, photo_url), teams(name, clubs(name))"),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("player_season_stats")
+        .select("player_id, goals, rated_matches, average_rating, players(full_name, photo_url), teams(name, clubs(name))")
+        .order("id")
+        .range(from, to),
+    ),
   ]);
 
   const logoMap = await resolveLogoUrls([
@@ -325,7 +332,7 @@ export const getOverview = createServerFn({ method: "GET" })
     ...(crestRows.data ?? []).map((row) => row.logo_url),
   ]);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const matches = (matchRows.data ?? []).map((row) => ({
     id: row.id,
     date: row.match_date,
@@ -378,7 +385,7 @@ export const getOverview = createServerFn({ method: "GET" })
     string,
     { id: string; name: string; photo: string | null; team: string; goals: number; ratingTotal: number; rated: number }
   >();
-  for (const row of statRows.data ?? []) {
+  for (const row of statRows) {
     const entry = perPlayer.get(row.player_id) ?? {
       id: row.player_id,
       name: row.players?.full_name ?? "Unknown player",

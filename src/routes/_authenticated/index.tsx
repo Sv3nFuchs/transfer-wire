@@ -11,6 +11,12 @@ import { CrestStrip, FixturesAndResults, Leaders, MiniTables, PitchArt } from "@
 import { Football3D } from "@/components/Football3D";
 import { useLanguage } from "@/lib/i18n";
 
+const STORY_STEPS = [
+  { title: "story.1.title", body: "story.1.body" },
+  { title: "story.2.title", body: "story.2.body" },
+  { title: "story.3.title", body: "story.3.body" },
+] as const;
+
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
@@ -45,16 +51,19 @@ function Index() {
   return (
     <div className="home-stage min-h-screen">
       <SiteHeader />
-      <section data-parallax className="hero-3d border-b border-border bg-pitch text-pitch-foreground pitch-stripes stripes-drift">
+      <section data-parallax className="hero-3d grain border-b border-border bg-pitch text-pitch-foreground pitch-stripes stripes-drift">
         <div className="relative mx-auto max-w-6xl px-4 py-20">
           <PitchArt />
           <Football3D className="hidden md:block" />
           <p className="enter label-caps text-accent">{t("home.kicker")}</p>
-          <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter mt-3 max-w-3xl text-5xl leading-[0.95] sm:text-7xl">{t("home.title")}</h1>
+          <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter hero-title mt-3 max-w-5xl">{t("home.title")}</h1>
           <p style={{ "--i": 2 } as React.CSSProperties} className="enter mt-5 max-w-xl text-base opacity-85">{t("home.lead")}</p>
           <div style={{ "--i": 3 } as React.CSSProperties} className="enter mt-8 flex flex-wrap gap-3">
             <Button asChild variant="accent" size="lg">
-              <Link to="/players">{t("home.ctaPlayers")}</Link>
+              <Link to="/players">
+                {t("home.ctaPlayers")}
+                <span aria-hidden="true" className="cta-arrow">→</span>
+              </Link>
             </Button>
             <Button
               asChild
@@ -62,27 +71,55 @@ function Index() {
               variant="outline"
               className="border-pitch-foreground/30 bg-transparent text-pitch-foreground hover:bg-pitch-foreground/10 hover:text-pitch-foreground"
             >
-              <Link to="/clubs">{t("home.ctaClubs")}</Link>
+              <Link to="/clubs">
+                {t("home.ctaClubs")}
+                <span aria-hidden="true" className="cta-arrow">→</span>
+              </Link>
             </Button>
           </div>
-          <dl style={{ "--i": 4 } as React.CSSProperties} className="enter mt-14 grid max-w-2xl grid-cols-3 gap-6 border-t border-pitch-foreground/20 pt-6">
+        </div>
+      </section>
+
+      <CrestStrip crests={data.crests} />
+
+      <section className="grain relative overflow-hidden border-b border-border bg-pitch text-pitch-foreground pitch-stripes">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-[1fr_1.2fr]">
+          <div className="md:sticky md:top-28 md:self-start">
+            <p className="label-caps text-accent">{t("story.kicker")}</p>
+            <h2 className="hero-title mt-3 text-[clamp(3rem,8vw,7rem)]">{t("story.heading")}</h2>
+            <div className="story-progress mt-10 h-1 w-full bg-accent" aria-hidden="true" />
+          </div>
+          <ol className="space-y-24">
+            {STORY_STEPS.map((step, index) => (
+              <li key={step.title} className="story-step">
+                <span className="story-num">{`0${index + 1}`}</span>
+                <h3 className="mt-2 text-4xl leading-none md:text-5xl">{t(step.title)}</h3>
+                <p className="mt-3 max-w-md text-base opacity-85">{t(step.body)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="grain relative overflow-hidden border-b border-border bg-secondary/60">
+        <div className="mx-auto max-w-6xl px-4 py-16">
+          <h2 className="hero-title text-[clamp(2.5rem,6vw,5rem)]">{t("stats.heading")}</h2>
+          <dl className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
             {[
               [t("home.statPlayers"), data.playerCount],
               [t("home.statClubs"), data.clubCount],
               [t("home.statTeams"), data.teamCount],
             ].map(([label, value]) => (
-              <div key={label as string}>
-                <dd className="font-display text-4xl tabular-nums text-accent">
+              <div key={label as string} className="stat-cell bg-card p-8 text-center sm:p-10">
+                <dt className="label-caps text-muted-foreground">{label as string}</dt>
+                <dd className="stat-num mt-2 font-display text-[clamp(5rem,13vw,10rem)] leading-none tabular-nums text-accent">
                   <CountUp value={value as number} />
                 </dd>
-                <dt className="label-caps text-pitch-foreground/70">{label as string}</dt>
               </div>
             ))}
           </dl>
         </div>
       </section>
-
-      <CrestStrip crests={data.crests} />
       <FixturesAndResults overview={data} />
       <div className="band-recessed mt-16 border-y border-border bg-secondary/60 pb-16">
         <MiniTables standings={data.standings} />

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { buildPizza, type PizzaResult, type StatTotalsRow } from "./pizza";
+import { fetchAllRows } from "./fetch-all";
 
 type TotalsRow = Database["public"]["Views"]["player_stat_totals"]["Row"];
 
@@ -50,8 +51,10 @@ export async function loadPlayerPizza(supabase: SupabaseClient<Database>, player
 
   let peersQuery = supabase.from("player_stat_totals").select("*").eq("season", season);
   peersQuery = primary.league ? peersQuery.eq("league", primary.league) : peersQuery.eq("team_id", primary.team_id ?? "");
-  const { data: peerRows, error: peersError } = await peersQuery;
-  if (peersError) throw new Error(peersError.message);
+  // Every peer, not just the first 1,000: a bigger league would skew the percentiles.
+  const peerRows = await fetchAllRows((from, to) =>
+    peersQuery.order("player_id").order("team_id").range(from, to),
+  );
 
   let scope = primary.league;
   if (!scope) {
@@ -60,7 +63,7 @@ export async function loadPlayerPizza(supabase: SupabaseClient<Database>, player
   }
 
   return {
-    result: buildPizza(playerId, (peerRows ?? []).map(toStatTotalsRow)),
+    result: buildPizza(playerId, peerRows.map(toStatTotalsRow)),
     season,
     scope,
   };

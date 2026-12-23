@@ -38,31 +38,35 @@ export function SiteHeader() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // On phones the account button moves to the nav row so the top row fits 375px.
+  const account = session
+    ? { to: "/dashboard", label: t("nav.myPage") }
+    : { to: "/auth", label: t("nav.login") };
+
   return (
-    <header className="vt-header sticky top-0 z-40 border-b border-border bg-pitch text-pitch-foreground pitch-stripes">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+    <header className="vt-header sticky top-0 z-40 border-b border-border bg-pitch text-pitch-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-6 sm:py-0">
         <Logo />
         <nav className="hidden gap-6 sm:flex">
           <NavItems />
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <GlobalSearch />
           {session ? <MessagesLink /> : null}
           {session ? <AlertsBell /> : null}
           <ThemeToggle />
-          {session ? (
-            <Button asChild variant="accent" size="sm">
-              <Link to="/dashboard">{t("nav.myPage")}</Link>
-            </Button>
-          ) : (
-            <Button asChild variant="accent" size="sm">
-              <Link to="/auth">{t("nav.login")}</Link>
-            </Button>
-          )}
+          <Button asChild variant="accent" size="sm" className="hidden sm:inline-flex">
+            <Link to={account.to}>{account.label}</Link>
+          </Button>
         </div>
       </div>
-      <nav className="flex gap-7 border-t border-pitch-foreground/15 px-4 py-2 sm:hidden">
-        <NavItems />
+      <nav className="flex items-center justify-between gap-4 border-t border-pitch-foreground/15 px-4 py-2 sm:hidden">
+        <div className="flex gap-5">
+          <NavItems />
+        </div>
+        <Button asChild variant="accent" size="sm">
+          <Link to={account.to}>{account.label}</Link>
+        </Button>
       </nav>
     </header>
   );
