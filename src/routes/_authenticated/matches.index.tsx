@@ -8,7 +8,6 @@ import { ClubLogo } from "@/components/ClubLogo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateInLang, useLanguage } from "@/lib/i18n";
 import { EmptyPitch } from "@/components/EmptyPitch";
-import { FOLLOWED_SERIES } from "@/lib/followed-series";
 
 type SearchParams = { tab?: "matches" | "stats"; league?: string };
 
@@ -199,15 +198,13 @@ function MatchesList({
   );
 }
 
-/** A followed-league game, formatted like a MatchCard; links to its Everysport series page. */
+/** A followed-league game, formatted like a MatchCard; opens that league's standings in the app. */
 function LeagueGameCard({ game }: { game: LeagueMatchItem }) {
-  const href = FOLLOWED_SERIES.find((series) => series.league === game.league)?.url;
   return (
     <li>
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
+      <Link
+        to="/matches"
+        search={buildSearch("stats", game.league)}
         className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4 shadow-card lift reveal"
       >
         <span className="w-24 shrink-0 text-xs text-muted-foreground">{formatDateInLang(game.match_date, "—")}</span>
@@ -219,7 +216,7 @@ function LeagueGameCard({ game }: { game: LeagueMatchItem }) {
         <span className="font-display text-lg">{game.away_name}</span>
         <ClubLogo name={game.away_name} url={game.away_logo_url} className="size-8" />
         <span className="ml-auto rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">{game.league}</span>
-      </a>
+      </Link>
     </li>
   );
 }
