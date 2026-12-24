@@ -286,8 +286,20 @@
     animation-timeline: view();
     animation-range: entry 0% entry 45%;
   }
+  /* Decorative layer that drifts slower than the page as you scroll. */
+  .parallax-layer {
+    animation: parallax-drift linear both;
+    animation-timeline: view();
+  }
 }
-
+@keyframes parallax-drift {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
 /* Keep the header steady while the page cross-fades between routes. */
 .vt-header {
   view-transition-name: site-header;

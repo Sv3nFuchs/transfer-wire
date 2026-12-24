@@ -81,7 +81,8 @@ function Index() {
 
       <CrestStrip crests={data.crests} />
 
-      <section className="grain relative overflow-hidden border-b border-border bg-pitch text-pitch-foreground pitch-stripes">
+      <section className="grain isolate relative overflow-clip border-b border-border bg-pitch text-pitch-foreground">
+        <div aria-hidden="true" className="parallax-layer pitch-stripes absolute -inset-y-24 inset-x-0 -z-10" />
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-[1fr_1.2fr]">
           <div className="md:sticky md:top-28 md:self-start">
             <p className="label-caps text-accent">{t("story.kicker")}</p>
@@ -131,8 +132,12 @@ function Index() {
           <div className="mt-6 max-w-2xl"><EmptyPitch message={t("home.empty")} /></div>
         ) : (
           <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {data.latestPlayers.map((player) => (
-              <li key={player.id} className="reveal">
+            {data.latestPlayers.map((player, index) => (
+              <li
+                key={player.id}
+                className="reveal"
+                style={{ animationRange: `entry ${Math.min(index, 5) * 5}% entry ${45 + Math.min(index, 5) * 5}%` }}
+              >
                 <Link
                   to="/players/$playerId"
                   params={{ playerId: player.id }}
