@@ -122,7 +122,7 @@ export function Thread({ conversation, myId }: { conversation: ConversationSumma
                       ? "border border-dashed border-border italic text-muted-foreground"
                       : mine
                         ? "btn-3d bg-pitch text-pitch-foreground"
-                        : "border border-border bg-card text-card-foreground"
+                        : "btn-3d bg-card text-card-foreground"
                   }`}
                 >
                   {unsent ? t("messages.unsent") : message.body}
