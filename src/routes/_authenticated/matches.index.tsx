@@ -75,27 +75,7 @@ function MatchesPage() {
           </TabsList>
 
           <TabsContent value="matches" className="mt-6">
-            {leagues.length > 0 ? (
-              <select
-                value={league ?? ""}
-                onChange={(event) =>
-                  navigate({
-                    to: "/matches",
-                    search: buildSearch("matches", event.target.value || undefined),
-                    replace: true,
-                  })
-                }
-                className="mb-6 h-10 w-full max-w-xs rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="">{t("matches.allLeagues")}</option>
-                {leagues.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            ) : null}
-            <LeagueResults {...(league ? { league } : {})} />
+            <LeagueResults league={league} />
             <h2 className="mb-3 mt-10 font-display text-xl uppercase">Our matches</h2>
             <MatchesList matches={matches} league={league} />
           </TabsContent>
@@ -304,39 +284,64 @@ function LeagueStats({ league }: { league: string }) {
   );
 }
 
-/** Every game in the followed leagues (results and coming games), grouped by league. */
+/** Every game in the followed leagues in one date-ordered list; the league chips narrow it. */
 function LeagueResults({ league }: { league?: string | undefined }) {
-  const { data, isPending, error } = useQuery(leagueMatchesQuery(league));
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { data, isPending, error } = useQuery(leagueMatchesQuery());
   if (isPending) return <p className="text-sm text-muted-foreground">Loading league games…</p>;
   if (error) return <p className="text-sm text-destructive">Could not load league games.</p>;
-  const rows: LeagueMatchItem[] = data ?? [];
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">No league games yet.</p>;
-
-  const groups = new Map<string, LeagueMatchItem[]>();
-  for (const row of rows) groups.set(row.league, [...(groups.get(row.league) ?? []), row]);
+  const all: LeagueMatchItem[] = data ?? [];
+  const leagueNames = [...new Set(all.map((game) => game.league))];
+  const rows = league ? all.filter((game) => game.league === league) : all;
 
   return (
-    <div className="space-y-8">
-      {[...groups].map(([name, games]) => (
-        <section key={name}>
-          <h2 className="mb-3 font-display text-xl uppercase">{name}</h2>
-          <ul className="divide-y rounded-xl border bg-card">
-            {games.map((game) => {
-              const played = game.home_score !== null && game.away_score !== null;
-              return (
-                <li key={game.id} className="grid grid-cols-[6rem_1fr_auto_1fr] items-center gap-3 px-4 py-3 text-sm">
-                  <span className="text-muted-foreground">{formatDateInLang(game.match_date, "—")}</span>
-                  <span className="truncate text-right font-medium">{game.home_name}</span>
-                  <span className="font-display tabular-nums">
+    <>
+      {leagueNames.length > 0 ? (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {[undefined, ...leagueNames].map((name) => (
+            <button
+              key={name ?? "all"}
+              type="button"
+              onClick={() => navigate({ to: "/matches", search: buildSearch("matches", name), replace: true })}
+              className={`rounded-full border px-3 py-1 text-sm ${
+                league === name ? "border-pitch bg-pitch text-pitch-foreground" : "border-input bg-background"
+              }`}
+            >
+              {name ?? t("matches.allLeagues")}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No league games yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {rows.map((game) => {
+            const played = game.home_score !== null && game.away_score !== null;
+            return (
+              <li key={game.id} className="rounded-lg border border-border bg-card p-4 text-sm shadow-card">
+                <p className="text-xs text-muted-foreground">
+                  {formatDateInLang(game.match_date, "—")} · {game.league}
+                </p>
+                <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <span className="flex items-center justify-end gap-2 text-right font-medium">
+                    {game.home_name}
+                    <ClubLogo name={game.home_name} url={game.home_logo_url} className="size-8" />
+                  </span>
+                  <span className="font-display text-lg tabular-nums">
                     {played ? `${game.home_score} – ${game.away_score}` : "–"}
                   </span>
-                  <span className="truncate font-medium">{game.away_name}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
+                  <span className="flex items-center gap-2 font-medium">
+                    <ClubLogo name={game.away_name} url={game.away_logo_url} className="size-8" />
+                    {game.away_name}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }
