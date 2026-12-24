@@ -17,6 +17,9 @@ import {
   type ThreadMessage,
 } from "@/lib/messages";
 
+const SMALL_BUTTON =
+  "btn-3d inline-flex items-center rounded border border-border bg-card px-1.5 py-0 text-[0.65rem] leading-4 font-medium text-card-foreground hover:bg-accent";
+
 /** Clock time of a message in the reader's own timezone, e.g. "17:10". */
 export function clockTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -69,7 +72,10 @@ export function Thread({ conversation, myId }: { conversation: ConversationSumma
   return (
     <section className="flex h-[72vh] min-h-96 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card">
       <header className="flex items-center gap-3 border-b border-border bg-pitch px-4 py-3 text-pitch-foreground">
-        <Link to="/messages" className="text-sm underline md:hidden">
+        <Link
+          to="/messages"
+          className="btn-3d inline-flex items-center rounded border border-pitch-foreground/40 bg-pitch-foreground/10 px-3 py-1 text-sm text-pitch-foreground hover:bg-pitch-foreground/15 md:hidden"
+        >
           {t("messages.back")}
         </Link>
         <p className="min-w-0 flex-1 truncate font-display text-xl uppercase tracking-wide">{conversation.otherName}</p>
@@ -123,14 +129,16 @@ export function Thread({ conversation, myId }: { conversation: ConversationSumma
                 </p>
               )}
 
-              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] text-muted-foreground">
-                {t("messages.delivered").replace("{time}", clockTime(message.created_at))}
+              <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] text-muted-foreground">
+                <span className="text-[oklch(0.7_0.14_150)]">
+                  {t("messages.delivered").replace("{time}", clockTime(message.created_at))}
+                </span>
                 {message.edited_at && !unsent ? <span>· {t("messages.edited")}</span> : null}
                 {mine && !unsent && !isEditing ? (
                   <>
                     <button
                       type="button"
-                      className="underline"
+                      className={SMALL_BUTTON}
                       onClick={() => setEditing({ id: message.id, text: message.body })}
                     >
                       {t("messages.edit")}
@@ -140,7 +148,7 @@ export function Thread({ conversation, myId }: { conversation: ConversationSumma
                         {t("messages.unsendConfirm")}
                         <button
                           type="button"
-                          className="font-medium text-destructive underline"
+                          className={`${SMALL_BUTTON} text-destructive`}
                           onClick={() =>
                             unsend.mutate(message.id, {
                               onSuccess: () => setConfirmingUnsend(null),
@@ -150,19 +158,19 @@ export function Thread({ conversation, myId }: { conversation: ConversationSumma
                         >
                           {t("messages.unsendYes")}
                         </button>
-                        <button type="button" className="underline" onClick={() => setConfirmingUnsend(null)}>
+                        <button type="button" className={SMALL_BUTTON} onClick={() => setConfirmingUnsend(null)}>
                           {t("messages.cancel")}
                         </button>
                       </span>
                     ) : (
-                      <button type="button" className="underline" onClick={() => setConfirmingUnsend(message.id)}>
+                      <button type="button" className={SMALL_BUTTON} onClick={() => setConfirmingUnsend(message.id)}>
                         {t("messages.unsend")}
                       </button>
                     )}
                   </>
                 ) : null}
                 {!mine && !unsent ? (
-                  <button type="button" className="underline" onClick={() => setReporting(message.id)}>
+                  <button type="button" className={SMALL_BUTTON} onClick={() => setReporting(message.id)}>
                     {t("messages.report")}
                   </button>
                 ) : null}
