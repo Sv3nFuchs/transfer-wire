@@ -1,19 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { syncTeamFixtures } from "./everysport-sync.server";
-import { importClubsFromEverysport } from "./everysport-clubs.server";
 import { requireAdmin } from "./require-admin.server";
-
-export const importEverysportClubs = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { url: string; level?: string | undefined }) => input)
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-
-    await requireAdmin(supabase, userId, "Only an admin can import clubs.");
-
-    return importClubsFromEverysport(supabase, { url: data.url, level: data.level, userId });
-  });
 
 export const syncEverysportFixtures = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

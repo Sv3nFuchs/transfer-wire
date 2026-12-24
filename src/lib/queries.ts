@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getClub, getClubFilters, getOverview, getPlayer, listClubs, listPlayers } from "./grassroots.functions";
+import { getClub, getClubFilters, getOverview, getPlayer, listClubs, listImportedClubNames, listPlayers } from "./grassroots.functions";
 import { getLeagueStats, getMatch, listLeagueMatches, listLeagues, listMatches } from "./matches.functions";
 import { getPlayerPizza } from "./pizza.functions";
 
@@ -22,6 +22,12 @@ export const clubsQuery = (q: string, country?: string, league?: string) =>
       listClubs({
         data: { q, ...(country ? { country } : {}), ...(league ? { league } : {}) },
       }),
+  });
+
+export const importedClubNamesQuery = () =>
+  queryOptions({
+    queryKey: ["imported-club-names"],
+    queryFn: () => listImportedClubNames(),
   });
 
 export const clubFiltersQuery = (country?: string) =>

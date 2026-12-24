@@ -248,6 +248,19 @@ export const listClubs = createServerFn({ method: "GET" })
     }));
   });
 
+/** Names of the clubs that were imported from Everysport, for a small record on the clubs page. */
+export const listImportedClubNames = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("clubs")
+      .select("name")
+      .not("everysport_id", "is", null)
+      .order("name", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((club) => club.name);
+  });
+
 export const getClub = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)

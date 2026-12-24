@@ -1,12 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { clubFiltersQuery, clubsQuery } from "@/lib/queries";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { clubFiltersQuery, clubsQuery, importedClubNamesQuery } from "@/lib/queries";
 import { CLUB_LIST_LIMIT } from "@/lib/grassroots.functions";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Input } from "@/components/ui/input";
 import { ClubLogo } from "@/components/ClubLogo";
-import { ImportClubsPanel } from "@/components/ImportClubsPanel";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useLanguage } from "@/lib/i18n";
 
 type ClubSearch = { q?: string; country?: string; league?: string };
@@ -55,8 +53,8 @@ function ClubsPage() {
   const navigate = useNavigate();
   const { data: clubs } = useSuspenseQuery(clubsQuery(q ?? "", country, league));
   const { data: filters } = useSuspenseQuery(clubFiltersQuery(country));
+  const { data: importedNames } = useQuery(importedClubNamesQuery());
   const { t } = useLanguage();
-  const { isAdmin } = useIsAdmin();
   const selectClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto sm:max-w-[16rem]";
 
   // Only include the filters that are set (exactOptionalPropertyTypes).
@@ -76,7 +74,6 @@ function ClubsPage() {
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-12">
         <h1 className="text-4xl">{t("clubs.title")}</h1>
-        {isAdmin ? <ImportClubsPanel /> : null}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Input
             value={q ?? ""}
@@ -157,6 +154,11 @@ function ClubsPage() {
             ))}
           </ul>
         )}
+        {importedNames && importedNames.length > 0 ? (
+          <p className="mt-10 text-xs text-muted-foreground">
+            Imported from Everysport earlier ({importedNames.length}): {importedNames.join(", ")}
+          </p>
+        ) : null}
       </main>
       <SiteFooter />
     </div>
