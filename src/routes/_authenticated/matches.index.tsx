@@ -8,6 +8,7 @@ import { ClubLogo } from "@/components/ClubLogo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateInLang, useLanguage } from "@/lib/i18n";
 import { EmptyPitch } from "@/components/EmptyPitch";
+import { FOLLOWED_SERIES } from "@/lib/followed-series";
 
 type SearchParams = { tab?: "matches" | "stats"; league?: string };
 
@@ -54,6 +55,9 @@ function MatchesPage() {
   const { t } = useLanguage();
   const { data: matches } = useSuspenseQuery(matchesQuery());
   const { data: leagues } = useSuspenseQuery(leaguesQuery());
+  const { data: leagueGames } = useQuery(leagueMatchesQuery());
+  const games = leagueGames ?? [];
+  const gameLeagues = [...new Set(games.map((game) => game.league))];
   const activeTab = tab ?? "matches";
 
   return (
@@ -75,9 +79,23 @@ function MatchesPage() {
           </TabsList>
 
           <TabsContent value="matches" className="mt-6">
-            <LeagueResults league={league} />
-            <h2 className="mb-3 mt-10 font-display text-xl uppercase">Our matches</h2>
-            <MatchesList matches={matches} league={league} />
+            {gameLeagues.length > 0 ? (
+              <div className="mb-6 flex flex-wrap gap-2">
+                {[undefined, ...gameLeagues].map((name) => (
+                  <button
+                    key={name ?? "all"}
+                    type="button"
+                    onClick={() => navigate({ to: "/matches", search: buildSearch("matches", name), replace: true })}
+                    className={`rounded-full border px-3 py-1 text-sm ${
+                      league === name ? "border-pitch bg-pitch text-pitch-foreground" : "border-input bg-background"
+                    }`}
+                  >
+                    {name ?? t("matches.allLeagues")}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <MatchesList matches={matches} games={games} league={league} />
           </TabsContent>
 
           <TabsContent value="stats" className="mt-6">
@@ -114,17 +132,48 @@ function MatchesPage() {
   );
 }
 
-function MatchesList({ matches, league }: { matches: MatchListItem[]; league: string | undefined }) {
+function MatchesList({
+  matches,
+  games,
+  league,
+}: {
+  matches: MatchListItem[];
+  games: LeagueMatchItem[];
+  league: string | undefined;
+}) {
   const { t } = useLanguage();
-  const filtered = league ? matches.filter((match) => match.teams?.league === league) : matches;
-  const upcoming = filtered
-    .filter((match) => match.team_score == null && match.opponent_score == null)
-    .sort((a, b) => a.match_date.localeCompare(b.match_date));
-  const past = filtered
-    .filter((match) => match.team_score != null || match.opponent_score != null)
-    .sort((a, b) => b.match_date.localeCompare(a.match_date));
+  // Our own games also come from the league feed; show each once, with our card.
+  const pairKey = (date: string, a: string, b: string) => `${date}|${[a, b].sort().join("|")}`;
+  const ours = league ? matches.filter((match) => match.teams?.league === league) : matches;
+  const ourKeys = new Set(
+    ours.map((match) =>
+      pairKey(
+        match.match_date,
+        match.teams?.clubs?.name ?? match.teams?.name ?? "",
+        match.opponent_club?.name ?? match.opponent_name ?? "",
+      ),
+    ),
+  );
+  const entries = [
+    ...ours.map((match) => ({
+      id: match.id,
+      date: match.match_date,
+      played: match.team_score != null || match.opponent_score != null,
+      node: <MatchCard key={match.id} match={match} />,
+    })),
+    ...(league ? games.filter((game) => game.league === league) : games)
+      .filter((game) => !ourKeys.has(pairKey(game.match_date, game.home_name, game.away_name)))
+      .map((game) => ({
+      id: game.id,
+      date: game.match_date,
+      played: game.home_score != null && game.away_score != null,
+      node: <LeagueGameCard key={game.id} game={game} />,
+    })),
+  ];
+  const upcoming = entries.filter((e) => !e.played).sort((a, b) => a.date.localeCompare(b.date));
+  const past = entries.filter((e) => e.played).sort((a, b) => b.date.localeCompare(a.date));
 
-  if (filtered.length === 0) {
+  if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("matches.noMatches")}</p>;
   }
 
@@ -135,11 +184,7 @@ function MatchesList({ matches, league }: { matches: MatchListItem[]; league: st
         {upcoming.length === 0 ? (
           <div className="mt-3"><EmptyPitch message={t("matches.noUpcoming")} /></div>
         ) : (
-          <ul className="mt-3 space-y-3">
-            {upcoming.map((match) => (
-              <MatchCard key={match.id} match={match} />
-            ))}
-          </ul>
+          <ul className="mt-3 space-y-3">{upcoming.map((e) => e.node)}</ul>
         )}
       </section>
       <section>
@@ -147,14 +192,35 @@ function MatchesList({ matches, league }: { matches: MatchListItem[]; league: st
         {past.length === 0 ? (
           <div className="mt-3"><EmptyPitch message={t("matches.noResults")} /></div>
         ) : (
-          <ul className="mt-3 space-y-3">
-            {past.map((match) => (
-              <MatchCard key={match.id} match={match} />
-            ))}
-          </ul>
+          <ul className="mt-3 space-y-3">{past.map((e) => e.node)}</ul>
         )}
       </section>
     </div>
+  );
+}
+
+/** A followed-league game, formatted like a MatchCard; links to its Everysport series page. */
+function LeagueGameCard({ game }: { game: LeagueMatchItem }) {
+  const href = FOLLOWED_SERIES.find((series) => series.league === game.league)?.url;
+  return (
+    <li>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4 shadow-card lift reveal"
+      >
+        <span className="w-24 shrink-0 text-xs text-muted-foreground">{formatDateInLang(game.match_date, "—")}</span>
+        <ClubLogo name={game.home_name} url={game.home_logo_url} className="size-8" />
+        <span className="font-display text-lg">{game.home_name}</span>
+        <span className="font-display text-xl text-accent">
+          {game.home_score ?? "–"} : {game.away_score ?? "–"}
+        </span>
+        <span className="font-display text-lg">{game.away_name}</span>
+        <ClubLogo name={game.away_name} url={game.away_logo_url} className="size-8" />
+        <span className="ml-auto rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">{game.league}</span>
+      </a>
+    </li>
   );
 }
 
@@ -284,64 +350,3 @@ function LeagueStats({ league }: { league: string }) {
   );
 }
 
-/** Every game in the followed leagues in one date-ordered list; the league chips narrow it. */
-function LeagueResults({ league }: { league?: string | undefined }) {
-  const navigate = useNavigate();
-  const { t } = useLanguage();
-  const { data, isPending, error } = useQuery(leagueMatchesQuery());
-  if (isPending) return <p className="text-sm text-muted-foreground">Loading league games…</p>;
-  if (error) return <p className="text-sm text-destructive">Could not load league games.</p>;
-  const all: LeagueMatchItem[] = data ?? [];
-  const leagueNames = [...new Set(all.map((game) => game.league))];
-  const rows = league ? all.filter((game) => game.league === league) : all;
-
-  return (
-    <>
-      {leagueNames.length > 0 ? (
-        <div className="mb-6 flex flex-wrap gap-2">
-          {[undefined, ...leagueNames].map((name) => (
-            <button
-              key={name ?? "all"}
-              type="button"
-              onClick={() => navigate({ to: "/matches", search: buildSearch("matches", name), replace: true })}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                league === name ? "border-pitch bg-pitch text-pitch-foreground" : "border-input bg-background"
-              }`}
-            >
-              {name ?? t("matches.allLeagues")}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No league games yet.</p>
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((game) => {
-            const played = game.home_score !== null && game.away_score !== null;
-            return (
-              <li key={game.id} className="rounded-lg border border-border bg-card p-4 text-sm shadow-card">
-                <p className="text-xs text-muted-foreground">
-                  {formatDateInLang(game.match_date, "—")} · {game.league}
-                </p>
-                <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                  <span className="flex items-center justify-end gap-2 text-right font-medium">
-                    {game.home_name}
-                    <ClubLogo name={game.home_name} url={game.home_logo_url} className="size-8" />
-                  </span>
-                  <span className="font-display text-lg tabular-nums">
-                    {played ? `${game.home_score} – ${game.away_score}` : "–"}
-                  </span>
-                  <span className="flex items-center gap-2 font-medium">
-                    <ClubLogo name={game.away_name} url={game.away_logo_url} className="size-8" />
-                    {game.away_name}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </>
-  );
-}
