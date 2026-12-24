@@ -23,6 +23,12 @@ function MessagesLayout() {
     <div className="min-h-screen bg-background">
       <MessagesHeader />
       <main className="mx-auto max-w-6xl px-4 py-8">
+        {import.meta.env.DEV ? (
+          // Development only: opens the local sample conversation (src/routes/zz-preview-messages.tsx).
+          <a href="/zz-preview-messages" className="mb-4 inline-block text-xs text-muted-foreground underline">
+            Sample conversation (dev only)
+          </a>
+        ) : null}
         {isLoading ? null : !me?.profile ? (
           <div className="max-w-md rounded-xl border border-border bg-card p-6 shadow-card">
             <AdultGate />
