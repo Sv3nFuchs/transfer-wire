@@ -119,6 +119,13 @@ describe("syncTeamFixtures", () => {
     });
   });
 
+  it("keeps the saved league table when Everysport shows an unplayed table", async () => {
+    serve(everysportPageHtml({ games: [], table: [{ team: ME, pts: 0 }], played: 0 }));
+    const { supabase, ops } = fakeSupabase();
+    await syncTeamFixtures(supabase, TEAM);
+    expect(ops.filter((o) => o.table === "league_standings")).toEqual([]);
+  });
+
   it("does not touch the league table when the team has no league", async () => {
     serve(everysportPageHtml({ games: [], table: [{ team: ME, pts: 9 }] }));
     const { supabase, ops } = fakeSupabase();

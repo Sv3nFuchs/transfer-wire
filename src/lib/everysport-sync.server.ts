@@ -117,7 +117,9 @@ export async function syncTeamFixtures(
   }
 
   let tableRows = 0;
-  if (team.league && standings.length > 0) {
+  // An unplayed table (e.g. a new season's page) must not replace a table with results.
+  const tableHasResults = standings.some((row) => statValue(row, "gp") > 0);
+  if (team.league && tableHasResults) {
     // Upsert on league + team so an existing row is updated rather than clashing
     // with the unique key; then drop only the teams that left the table.
     const rows = standings.map((row) => ({

@@ -18,12 +18,13 @@ export function game(id: string, startDate: string, home: Team, away: Team, scor
 export function everysportPageHtml(options: {
   games: ReturnType<typeof game>[];
   table?: { team: Team; pts: number }[];
+  played?: number;
 }) {
   const stat = (name: string, value: number) => ({ name, value: String(value) });
   const standings = (options.table ?? []).map((row, i) => ({
     position: i + 1,
     team: row.team,
-    stats: [stat("gp", 3), stat("w", 3), stat("d", 0), stat("l", 0), stat("gf", 6), stat("ga", 1), stat("pts", row.pts)],
+    stats: [stat("gp", options.played ?? 3), stat("w", 3), stat("d", 0), stat("l", 0), stat("gf", 6), stat("ga", 1), stat("pts", row.pts)],
   }));
   const data = {
     props: {
