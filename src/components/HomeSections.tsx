@@ -74,7 +74,7 @@ function FixtureRow({ match }: { match: MatchItem }) {
         <span className="font-display text-xl text-accent tabular-nums">
           {played ? `${match.teamScore} : ${match.opponentScore}` : "vs"}
         </span>
-        <span className="label-caps text-[0.7rem]">{formatDateInLang(match.date, "—")}</span>
+        <span className="text-[0.7rem] font-medium">{formatDateInLang(match.date, "—")}</span>
       </span>
       <span className="flex min-w-0 items-center gap-2">
         <ClubLogo name={match.opponentName} url={match.opponentLogo} className="size-8" />
@@ -160,7 +160,7 @@ export function MiniTables({ standings }: { standings: Overview["standings"] }) 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {standings.map((table) => (
           <div key={table.league} className="reveal overflow-hidden rounded-lg border border-border bg-card shadow-card">
-            <p className="label-caps border-b border-border bg-secondary/60 px-4 py-2">{table.league}</p>
+            <p className="border-b border-border bg-secondary/60 px-4 py-2 text-[0.8125rem] font-medium">{table.league}</p>
             <ol>
               {table.rows.map((row) => (
                 <li

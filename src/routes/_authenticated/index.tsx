@@ -85,7 +85,7 @@ function Index() {
         <div aria-hidden="true" className="parallax-layer pitch-stripes absolute -inset-y-24 inset-x-0 -z-10" />
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-[1fr_1.2fr]">
           <div className="md:sticky md:top-28 md:self-start">
-            <p className="label-caps text-accent">{t("story.kicker")}</p>
+            <p className="text-[0.8125rem] font-medium text-accent">{t("story.kicker")}</p>
             <h2 className="hero-title mt-3 text-[clamp(3rem,8vw,7rem)]">{t("story.heading")}</h2>
             <div className="story-progress mt-10 h-1 w-full bg-accent" aria-hidden="true" />
           </div>
@@ -111,7 +111,7 @@ function Index() {
               [t("home.statTeams"), data.teamCount],
             ].map(([label, value]) => (
               <div key={label as string} className="stat-cell bg-card p-8 text-center sm:p-10">
-                <dt className="label-caps text-muted-foreground">{label as string}</dt>
+                <dt className="text-[0.8125rem] font-medium text-muted-foreground">{label as string}</dt>
                 <dd className="stat-num mt-2 font-display text-[clamp(5rem,13vw,10rem)] leading-none tabular-nums text-accent">
                   <CountUp value={value as number} />
                 </dd>
