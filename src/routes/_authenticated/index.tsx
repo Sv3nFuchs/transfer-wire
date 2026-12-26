@@ -54,11 +54,11 @@ function Index() {
       <section data-parallax className="hero-3d grain bg-pitch text-pitch-foreground pitch-stripes stripes-drift">
         <div className="relative mx-auto max-w-6xl px-4 py-20">
           <PitchArt />
-          <p className="enter label-caps text-accent">{t("home.kicker")}</p>
+          <p className="enter text-[0.8125rem] font-medium text-accent">{t("home.kicker")}</p>
           <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter hero-title mt-3 max-w-5xl">{t("home.title")}</h1>
           <p style={{ "--i": 2 } as React.CSSProperties} className="enter mt-5 max-w-xl text-base opacity-85">{t("home.lead")}</p>
           <div style={{ "--i": 3 } as React.CSSProperties} className="enter mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="accent" size="lg">
+            <Button asChild variant="accent" size="lg" className="font-sans normal-case tracking-normal">
               <Link to="/players">
                 {t("home.ctaPlayers")}
                 <span aria-hidden="true" className="cta-arrow">→</span>
@@ -68,7 +68,7 @@ function Index() {
               asChild
               size="lg"
               variant="outline"
-              className="border-pitch-foreground/30 bg-transparent text-pitch-foreground hover:bg-pitch-foreground/10 hover:text-pitch-foreground"
+              className="border-pitch-foreground/30 bg-transparent font-sans normal-case tracking-normal text-pitch-foreground hover:bg-pitch-foreground/10 hover:text-pitch-foreground"
             >
               <Link to="/clubs">
                 {t("home.ctaClubs")}
